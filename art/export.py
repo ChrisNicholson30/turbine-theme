@@ -3,7 +3,8 @@
     python art/export.py icon  TILE.png FULL.png MARKS   # finished renders; MARKS holds mark.svg
                                                          # rasterised as mark-16, -32 and -48.png
     python art/export.py walls DIR [NAME ...]        # DIR holds raw renders named after their scene
-    python art/export.py site  DIR                   # web copies, from the finished wallpapers and the raw master
+    python art/export.py site  [DIR]                 # web copies of the finished wallpapers; with DIR, the
+                                                         # phone hero and link preview from the raw throat master too
 """
 import sys
 from pathlib import Path
@@ -17,6 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ICON, SITE, WALLS = ROOT / "icon", ROOT / "site" / "assets", ROOT / "wallpapers"
 BIG = Image.LANCZOS
 TOE = 0.016   # below this an OLED pixel switches off
+OLED = ("throat", "iphone", "watch")
 
 
 def mac_tile(tile: Image.Image, px: int) -> Image.Image:
@@ -54,12 +56,10 @@ def icon(tile_path: str, full_path: str, marks_dir: str) -> None:
 SPAN = 7.0
 SCENES = {
     "mac-burner": [("turbine-mac-6k-burner", (6016, 3384), None)],
-    "throat": [
-        ("turbine-mac-6k-throat", (6016, 3384), (1.35, -0.10, 8.6)),
-        ("turbine-iphone-17-pro-4k", (1766, 3840), (0.25, 1.75, 4.415)),
-        ("turbine-ipad-11-4k-landscape", (3840, 2647), (-0.90, 0.55, 7.6)),
-        ("turbine-ipad-11-4k-portrait", (2647, 3840), (0.15, 1.00, 5.652)),
-    ],
+    "iphone": [("turbine-iphone-17-pro-4k", (1766, 3840), None)],
+    "ipad-landscape": [("turbine-ipad-11-4k-landscape", (3840, 2647), None)],
+    "ipad-portrait": [("turbine-ipad-11-4k-portrait", (2647, 3840), None)],
+    "throat": [("turbine-mac-6k-throat", (6016, 3384), (1.35, -0.10, 8.6))],
     "watch": [("turbine-watch-ultra-49mm", (422, 514), None), ("turbine-watch-46mm", (416, 496), None), ("turbine-watch-42mm", (374, 446), None)],
 }
 
@@ -92,14 +92,14 @@ def view(rgb: np.ndarray, size: tuple[int, int], at: tuple[float, float, float])
 def walls(src: str, *names: str) -> None:
     WALLS.mkdir(exist_ok=True)
     for scene in names or SCENES:
-        rgb = post.crush(post.bloom(post.load16(Path(src) / f"{scene}.png")), 0 if scene == "mac-burner" else TOE)
+        rgb = post.crush(post.bloom(post.load16(Path(src) / f"{scene}.png")), TOE if scene in OLED else 0)
         for name, size, at in SCENES[scene]:
             out = post.to8(view(rgb, size, at) if at else fit(rgb, size))
             Image.fromarray(out).save(WALLS / f"{name}.png", optimize=True)
             print(name, out.shape[1], "x", out.shape[0], f"{(out.max(-1) == 0).mean():.0%} unlit", flush=True)
 
 
-def site(src: str) -> None:
+def site(src: str = "") -> None:
     def save(im: Image.Image, name: str, width: int) -> None:
         im = im.convert("RGB").resize((width, round(width * im.height / im.width)), BIG)
         im.save(SITE / f"{name}.jpg", quality=86, subsampling=0, optimize=True, progressive=True)
@@ -109,6 +109,8 @@ def site(src: str) -> None:
         ("ipad-11-4k-landscape", "ipad", 1200), ("iphone-17-pro-4k", "iphone", 720), ("watch-ultra-49mm", "watch", 422),
     ):
         save(Image.open(WALLS / f"turbine-{wall}.png"), name, width)
+    if not src:
+        return
     rgb = post.crush(post.bloom(post.load16(Path(src) / "throat.png")), TOE)
     save(Image.fromarray(post.to8(view(rgb, (1400, 1400), (0, 0, SPAN)))), "hero-phone", 1400)
     save(Image.fromarray(post.to8(view(rgb, (1200, 630), (1.6, 0, 9.0)))), "og", 1200)

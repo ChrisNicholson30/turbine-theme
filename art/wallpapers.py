@@ -1,6 +1,7 @@
 """The Turbine wallpapers.  python wallpapers.py SCENE WIDTH HEIGHT SAMPLES out.png [x0,x1,y0,y1]
 
-    throat  4900 4900 SPP      mac-burner  6016 3384 SPP      watch  1688 2056 64
+    throat  4900 4900 SPP      mac-burner  6016 3384 SPP      iphone  1766 3840 SPP
+    ipad-landscape  3840 2647 SPP      ipad-portrait  2647 3840 SPP      watch  1688 2056 SPP
 
 The optional window (fractions of the frame, y up) renders just that part, for tests.
 export.py crops the shipped sizes out of these.
@@ -31,13 +32,15 @@ def drum(top=.16,r=.56):  # solid turned hub with the fire down inside it
     vm=titanium('vane',film_ramp([(0,30),(1,40)]),rough=.22,brush=0,noise_amt=1)
     for i in range(11): blade(f'v{i}',vm,.13,r-w-.01,lambda u:.10+.12*u,L(.4,.82),lambda u:.75*u,L(.12,.06),L(.1,.1),lambda u:-.12,phase=2*math.pi*i/11,nr=40,n=30)
     lathe('hub2',[(max(1e-4,.15*math.sin(q)),.20*math.cos(q)-.10) for q in np.linspace(0,math.pi/2,40)]+[(.15,-.5)],titanium('h2',film_ramp([(0,50),(1,38)]),rough=.18,brush=0,noise_amt=1))
-if sc=='throat':    # front-on. Orthographic, so every crop of it is a valid view: Mac, iPhone and iPad all come from this
+# scene: (lens, shift, black). The lens and shift are measured along the longer side of the frame. On an
+# OLED screen (black) the camera does not see the floor, so those pixels switch off; the blades still reflect it.
+BURNER={'mac-burner':(54,(0,0),0),'ipad-landscape':(58,(-.02,.02),0),'ipad-portrait':(70,(.03,.10),0),'iphone':(66,(.052,.155),1),'watch':(70,(.03,.095),1)}
+if sc=='throat':    # front-on. Orthographic, so every crop of it is a valid view: the Mac wallpaper and the site's images come from this
     nest(); studio(SB,ambient=(.03,.031,.036)); camera((0,0,14),(0,0,0),ortho=7.)
-elif sc=='mac-burner':    # macro with a solid drum
+elif sc in BURNER:    # macro with a solid drum, framed for each screen
     rotor(9,.55,2.3,noise=5,ch=(.70,2.35)); drum(); fl()
-    studio(SB,ambient=(.03,.031,.036)); camera((-2.5,-3.2,3.9),(-.30,-.02,.05),lens=54,dof=(5.1,2.4),roll=math.radians(-6))
-elif sc=='watch':  # sunrise: flame low, arcs fading up into unlit pixels
-    rotor(7,.50,1.66); core(); fl(); studio(SB,ambient=(.02,.021,.025)); camera((0,.62,14),(0,.62,0),ortho=3.5)
+    lens,shift,black=BURNER[sc]; bpy.data.objects['floor'].visible_camera=not black
+    studio(SB,ambient=(.03,.031,.036)); camera((-2.5,-3.2,3.9),(-.30,-.02,.05),lens=lens,shift=shift,dof=(5.1,2.4),roll=math.radians(-6))
 if len(sys.argv)>6:
     r=s.render; r.use_border=r.use_crop_to_border=True; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=map(float,sys.argv[6].split(','))
 render(out)
