@@ -357,11 +357,15 @@ switch_claude() {
   else fail "Claude Code: settings.json is not valid JSON, so it was left alone"; fi
 }
 
-terminal_default() {  # ask Terminal itself first; it can overwrite its preferences file when it quits
-  osascript -e 'on run argv' -e 'tell application "Terminal"' \
-    -e 'set default settings to settings set (item 1 of argv)' \
-    -e 'set startup settings to settings set (item 1 of argv)' \
-    -e 'end tell' -e 'end run' "$1" >/dev/null 2>&1 && return
+terminal_default() {
+  # Inside Terminal, ask it directly so the change is immediate. From any other
+  # app that would stop at a "wants to control Terminal" prompt.
+  if [ "${TERM_PROGRAM:-}" = Apple_Terminal ]; then
+    osascript -e 'on run argv' -e 'with timeout of 10 seconds' -e 'tell application "Terminal"' \
+      -e 'set default settings to settings set (item 1 of argv)' \
+      -e 'set startup settings to settings set (item 1 of argv)' \
+      -e 'end tell' -e 'end timeout' -e 'end run' "$1" >/dev/null 2>&1 || true
+  fi
   defaults write com.apple.Terminal "Default Window Settings" -string "$1"
   defaults write com.apple.Terminal "Startup Window Settings" -string "$1"
 }
