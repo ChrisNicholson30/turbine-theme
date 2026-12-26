@@ -2,7 +2,7 @@
 
     python art/export.py icon  TILE.png FULL.png MARKS   # finished renders; MARKS holds mark.svg
                                                          # rasterised as mark-16, -32 and -48.png
-    python art/export.py walls DIR                   # DIR holds raw 16-bit wallpaper renders
+    python art/export.py walls DIR [NAME ...]        # DIR holds raw renders named after their scene
 """
 import sys
 from pathlib import Path
@@ -10,9 +10,12 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 
+import post
+
 ROOT = Path(__file__).resolve().parent.parent
 ICON, SITE, WALLS = ROOT / "icon", ROOT / "site" / "assets", ROOT / "wallpapers"
 BIG = Image.LANCZOS
+TOE = 0.016   # below this an OLED pixel switches off
 
 
 def mac_tile(tile: Image.Image, px: int) -> Image.Image:
@@ -45,5 +48,36 @@ def icon(tile_path: str, full_path: str, marks_dir: str) -> None:
     marks[1].save(SITE / "favicon-32.png", optimize=True)
 
 
+# scene: (true-black toe, [(file, size or None for as rendered)])
+SCENES = {
+    "mac-burner": (0.0, [("turbine-mac-6k-burner", None)]),
+    "mac-throat": (0.0, [("turbine-mac-6k-throat", None)]),
+    "iphone": (TOE, [("turbine-iphone-17-pro-4k", None)]),
+    "ipad-landscape": (TOE, [("turbine-ipad-11-4k-landscape", None)]),
+    "ipad-portrait": (TOE, [("turbine-ipad-11-4k-portrait", None)]),
+    "watch": (TOE, [("turbine-watch-ultra-49mm", (422, 514)), ("turbine-watch-46mm", (416, 496)), ("turbine-watch-42mm", (374, 446))]),
+}
+
+
+def fit(rgb: np.ndarray, size: tuple[int, int]) -> np.ndarray:
+    """Centre-crop to the target shape, then resample in float."""
+    (w, h), (H, W) = size, rgb.shape[:2]
+    cw, ch = min(W, round(H * w / h)), min(H, round(W * h / w))
+    x, y = (W - cw) // 2, (H - ch) // 2
+    planes = [Image.fromarray(rgb[y:y + ch, x:x + cw, c]).resize(size, BIG) for c in range(3)]
+    return np.stack([np.asarray(p) for p in planes], -1)
+
+
+def walls(src: str, *names: str) -> None:
+    WALLS.mkdir(exist_ok=True)
+    for scene in names or SCENES:
+        toe, files = SCENES[scene]
+        rgb = post.crush(post.bloom(post.load16(Path(src) / f"{scene}.png")), toe)
+        for name, size in files:
+            out = post.to8(fit(rgb, size) if size else rgb)
+            Image.fromarray(out).save(WALLS / f"{name}.png", optimize=True)
+            print(name, out.shape[1], "x", out.shape[0], f"{(out.max(-1) == 0).mean():.0%} unlit")
+
+
 if __name__ == "__main__":
-    {"icon": icon}[sys.argv[1]](*sys.argv[2:])
+    {"icon": icon, "walls": walls}[sys.argv[1]](*sys.argv[2:])
