@@ -3,6 +3,7 @@
 What changed in 2.0, what was tried, and why the winner won. The palette lives in [`build/tokens.py`](../build/tokens.py); the measurements are in [`contrast.md`](contrast.md).
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"git0":"#FF803D","gitBranchLabel0":"#140A04","cScale0":"#A0DCF5","cScaleLabel0":"#16171A","cScaleInv0":"#46474E","cScale1":"#81BEFF","cScaleLabel1":"#16171A","cScaleInv1":"#46474E","cScale2":"#C9B0F7","cScaleLabel2":"#16171A","cScaleInv2":"#46474E","cScale3":"#EED681","cScaleLabel3":"#16171A","cScaleInv3":"#46474E","cScale4":"#F2A670","cScaleLabel4":"#16171A","cScaleInv4":"#46474E","cScale5":"#F0A3B7","cScaleLabel5":"#16171A","cScaleInv5":"#46474E","cScale6":"#A0DCF5","cScaleLabel6":"#16171A","cScaleInv6":"#46474E","cScale7":"#81BEFF","cScaleLabel7":"#16171A","cScaleInv7":"#46474E","cScale8":"#C9B0F7","cScaleLabel8":"#16171A","cScaleInv8":"#46474E","cScale9":"#EED681","cScaleLabel9":"#16171A","cScaleInv9":"#46474E","cScale10":"#F2A670","cScaleLabel10":"#16171A","cScaleInv10":"#46474E","cScale11":"#F0A3B7","cScaleLabel11":"#16171A","cScaleInv11":"#46474E"}}}%%
 mindmap
   root((Turbine))
     Idea
