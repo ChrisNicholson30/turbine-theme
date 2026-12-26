@@ -114,7 +114,7 @@ The metal is not painted. It is a physical titanium conductor under a TiO₂ fil
 
 ![Wallpaper composition trials](img/wallpaper-rounds.jpg)
 
-The low camera angles were the most dramatic, but the hub ring floated in mid-air with nothing holding it up. A solid turned drum with the fire down inside it fixed that and became **Burner**. The front-on nested rotor became **Throat** and the iPhone, iPad and Watch versions, so the devices match.
+The low camera angles were the most dramatic, but the hub ring floated in mid-air with nothing holding it up. A solid turned drum with the fire down inside it fixed that and became **Burner**. The front-on nested rotor became **Throat**. The iPhone and iPad versions are crops of that same render, so the devices match exactly. The Watch gets a simpler single-stage rotor, because the nested one is too fine at 422 pixels wide.
 
 Composition follows each screen: the iPhone rotor sits low so the clock lands on black, Throat leaves the right side of the Mac clear for desktop icons, and the Watch face fades upwards into unlit pixels.
 
