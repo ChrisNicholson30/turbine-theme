@@ -152,7 +152,7 @@ build/       tokens, generator, port writers, validator, Zed schema key lists
 art/         Blender scenes for the icon and wallpapers, oxide colour model, vector mark
 icon/        app icon
 wallpapers/  finished wallpapers
-site/        showcase site, published by the pages workflow
+site/        showcase site
 docs/        decisions, contrast report, the 1.x brief
 ```
 

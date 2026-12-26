@@ -117,9 +117,9 @@ The metal is not painted. It is a physical titanium conductor under a TiO₂ fil
 
 ![Wallpaper composition trials](img/wallpaper-rounds.jpg)
 
-The low camera angles were the most dramatic, but the hub ring floated in mid-air with nothing holding it up. A solid turned drum with the fire down inside it fixed that and became **Burner**. The front-on nested rotor became **Throat**. The iPhone and iPad versions are crops of that same render, so the devices match exactly. The Watch gets a simpler single-stage rotor, because the nested one is too fine at 422 pixels wide.
+The low camera angles were the most dramatic, but the hub ring floated in mid-air with nothing holding it up. A solid turned drum with the fire down inside it fixed that and became **Burner**. The front-on nested rotor became **Throat**. Burner won, so the iPhone, iPad and Watch now use it too. Each is its own render of the same rotor from the same camera position, reframed for the screen, not a crop of the Mac file.
 
-Composition follows each screen: the iPhone rotor sits low so the clock lands on black, Throat leaves the right side of the Mac clear for desktop icons, and the Watch face fades upwards into unlit pixels.
+Composition follows each screen: the iPhone and Watch rotors sit low so the time has dark space above, and Throat leaves the right side of the Mac clear for desktop icons. On the iPhone and Watch the floor behind the blades is hidden from the camera, so those OLED pixels switch off while the metal keeps its reflections.
 
 ## 8. Zed decisions
 
@@ -142,7 +142,8 @@ These carry over from 1.x and still hold.
 
 - **One file, two ways in.** `Turbine.command` opens a menu when it is double-clicked or run on its own, and takes commands for scripts and the daily update. It replaced `install.sh`.
 - **The artwork is computed.** The rotor is a small awk shader that draws two pixels per character cell with `▀`, using the oxide ramp. The wordmark, the progress line and every menu colour come from the tokens. Terminals limited to 256 colours get a mapping that holds the hues, because the nearest match turns the flame salmon.
-- **It is tested on a real Mac.** [`build/test_command.py`](../build/test_command.py) drives the whole menu on macOS and Linux in CI. Three bugs showed only on macOS: Apple's bash reads the bytes of `▌` as part of a variable name; a helper process that ends mid-redraw interrupts the write; and controlling Terminal from another app stops at a permission prompt.
+- **It is tested on a real Mac.** [`build/test_command.py`](../build/test_command.py) drives the whole menu, and [`build/test_install.py`](../build/test_install.py) installs and removes every app with stand-ins for the macOS tools. PatchKiln runs both on a Mac; there is no hosted CI. Three bugs showed only on macOS: Apple's bash reads the bytes of `▌` as part of a variable name; a helper process that ends mid-redraw interrupts the write; and controlling Terminal from another app stops at a permission prompt.
+- **Terminal is checked, not trusted.** As it starts, Terminal can save its own settings over the new default. The installer writes the default again until it has stayed for three seconds, and says so if it never does.
 - **The menu forgives, the work does not.** A failed redraw is drawn again. Installing runs as a separate job that stops at the first error and always says why.
 - **It never edits Zed's settings.** Those files allow comments, which a rewrite would destroy. It prints the snippet instead.
 - **It edits Claude Code's settings only when asked**, after a timestamped backup, and refuses if the file is not valid JSON. Uninstalling puts the previous theme and spinner back, unless you have changed them since.
