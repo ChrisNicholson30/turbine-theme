@@ -6,7 +6,7 @@ iTerm2, Ghostty, Warp) from build/tokens.py. No colour is hand-picked per key or
 per tool; change a token and the whole suite moves together.
 
 Usage:
-    python3 build/build_theme.py             # write themes/ and ports/, refresh the site data
+    python3 build/build_theme.py             # write themes/ and ports/, refresh the site and Turbine.command
     python3 build/build_theme.py --check     # fail if any committed file differs from the generator
     python3 build/build_theme.py --report    # write docs/contrast.md; gate on WCAG AA and colour vision
     python3 build/build_theme.py --strict --out FILE   # Zed file with only the pinned v0.2.0 keys
@@ -21,9 +21,11 @@ No dependencies beyond the Python standard library.
 from __future__ import annotations
 
 import argparse
+import io
 import itertools
 import json
 import sys
+import zipfile
 from pathlib import Path
 
 import ports
@@ -33,6 +35,8 @@ from tokens import AUTHOR, FAMILY, TOKENS, VARIANTS
 ROOT = Path(__file__).resolve().parent.parent
 REPORT_PATH = ROOT / "docs" / "contrast.md"
 SITE_PATH = ROOT / "site" / "index.html"
+COMMAND_PATH = ROOT / "Turbine.command"
+ZIP_PATH = ROOT / "site" / "assets" / "Turbine.zip"
 VERBS_PATH = ROOT / "ports" / "claude-code" / "spinner-verbs.json"
 KEYS_CURRENT = ROOT / "build" / "schema_keys.txt"
 KEYS_V020 = ROOT / "build" / "schema_keys_v0.2.0.txt"
@@ -396,6 +400,34 @@ def built_site(family: dict) -> bytes:
     return html.encode()
 
 
+# Colours the installer's menu draws with.
+COMMAND_TOKENS = ("bg", "surface", "elevated", "border", "text", "muted", "flame", "violet", "blue",
+                  "ice", "straw", "copper", "rose", "green", "amber", "red")
+
+
+def built_command() -> bytes:
+    """Turbine.command with its palette block refilled."""
+    lines = [f'TOKENS="{" ".join(COMMAND_TOKENS)}"', "palette() {", '  case "$1" in']
+    for name, slug, _ in VARIANTS:
+        pairs = " ".join(f"C_{t}={TOKENS[name][t].lstrip('#')}" for t in COMMAND_TOKENS)
+        lines.append(f"    {slug.removeprefix('turbine-')}) {pairs} ;;")
+    lines += ["  esac", "}"]
+    source = COMMAND_PATH.read_text(encoding="utf-8")
+    head, rest = source.split("Do not edit by hand.\n", 1)
+    return (head + "Do not edit by hand.\n" + "\n".join(lines) + "\n# <<<\n" + rest.split("# <<<\n", 1)[1]).encode()
+
+
+def zipped(name: str, data: bytes) -> bytes:
+    """A zip that keeps the executable bit, which a browser download would drop.
+    Stored, with a fixed date, so the bytes depend only on the contents."""
+    entry = zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0))
+    entry.create_system, entry.external_attr = 3, 0o100755 << 16
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr(entry, data)
+    return buffer.getvalue()
+
+
 def outputs() -> dict[Path, bytes]:
     """Every generated file and its exact contents."""
     family = build_family()
@@ -404,6 +436,8 @@ def outputs() -> dict[Path, bytes]:
     files = {ROOT / rel: data for rel, data in built.items()}
     if SITE_PATH.exists():
         files[SITE_PATH] = built_site(family)
+    files[COMMAND_PATH] = built_command()
+    files[ZIP_PATH] = zipped(COMMAND_PATH.name, files[COMMAND_PATH])
     return files
 
 

@@ -311,7 +311,7 @@ def build_all() -> dict[str, bytes]:
     return out
 
 
-# Which files install.sh copies for each app. Order is the order it reports.
+# Which files Turbine.command copies for each app. Order is the order it reports.
 INSTALLS = (
     ("zed", "themes/"),
     ("claude", "ports/claude-code/themes/"),
@@ -324,7 +324,7 @@ INSTALLS = (
 
 
 def manifest(files: dict[str, bytes]) -> bytes:
-    """`sha256 app path` per line. install.sh uses it to skip unchanged files
+    """`sha256 app path` per line. Turbine.command uses it to skip unchanged files
     and to refuse anything that does not match."""
     lines = [
         f"{hashlib.sha256(data).hexdigest()} {app} {path}"
