@@ -366,17 +366,16 @@ terminal_default() {
       -e 'set startup settings to settings set (item 1 of argv)' \
       -e 'end tell' -e 'end timeout' -e 'end run' "$1" >/dev/null 2>&1 || true
   fi
-  defaults write com.apple.Terminal "Default Window Settings" -string "$1"
-  defaults write com.apple.Terminal "Startup Window Settings" -string "$1"
+  defaults write com.apple.Terminal "Default Window Settings" -string "$1" &&
+    defaults write com.apple.Terminal "Startup Window Settings" -string "$1"
 }
 
 switch_terminal() {
   local name before; name="$(title "$VARIANT")"
   before="$(defaults read com.apple.Terminal "Default Window Settings" 2>/dev/null || echo Basic)"
   case "$before" in Turbine*) ;; *) printf '%s\n' "$before" > "$APP_DIR/terminal-before" ;; esac
-  open "$(app_dir terminal)/$name.terminal"; sleep 1
-  terminal_default "$name"
-  ok "Terminal: $name"
+  if open "$(app_dir terminal)/$name.terminal" && sleep 1 && terminal_default "$name"; then ok "Terminal: $name"
+  else fail "Terminal: could not switch it. Open $name.terminal from $(app_dir terminal)"; fi
 }
 
 switch_on() {
@@ -393,7 +392,9 @@ switch_off() {  # switch_off <app>
       rm -f "$APP_DIR/claude-before.json" ;;
     terminal)
       case "$(defaults read com.apple.Terminal "Default Window Settings" 2>/dev/null || true)" in
-        Turbine*) terminal_default "$(cat "$APP_DIR/terminal-before" 2>/dev/null || echo Basic)"; ok "Terminal profile put back" ;;
+        Turbine*)
+          if terminal_default "$(cat "$APP_DIR/terminal-before" 2>/dev/null || echo Basic)"; then ok "Terminal profile put back"
+          else warn "Terminal still opens with Turbine. Change it in Settings > Profiles"; fi ;;
       esac
       rm -f "$APP_DIR/terminal-before"
       warn "Terminal keeps the imported profiles. Remove them in Settings > Profiles" ;;
@@ -573,6 +574,7 @@ layout() {
 
 ui_open() {
   UI=1; work_dir
+  set +e     # one failed redraw must not end the menu; jobs turn this back on
   exec 3</dev/tty 4>/dev/tty
   MONO=0; [ -z "${NO_COLOR:-}" ] || MONO=1
   TC=0
@@ -990,16 +992,18 @@ log_rows() {  # the last $1 rows of the log, wrapped, from row 5
 }
 
 run_job() {  # run_job TITLE STEPS FUNCTION: work in the background while the rotor turns
-  local pid n=0 lit=0 want=0 lines verb
-  : > "$WORK/log"
-  ( trap - WINCH INT TERM HUP EXIT; JOB=1; JOB_PID=""; UI=0; "$3"; exit "$FAILED" ) > "$WORK/log" 2>&1 3<&- 4>&- &
+  local pid n=0 lit=0 want=0 lines verb running=1
+  : > "$WORK/log"; rm -f "$WORK/exit"
+  ( set -e; trap - WINCH INT TERM HUP; trap 'echo $? > "$WORK/exit"' EXIT
+    JOB=1; JOB_PID=""; UI=0; "$3"; exit "$FAILED" ) > "$WORK/log" 2>&1 3<&- 4>&- &
   pid=$!; JOB_PID=$pid
   OUT=""; clear_panel; flush; pace 0
-  while kill -0 "$pid" 2>/dev/null || [ "$lit" -lt "$PW" ]; do
+  while [ "$running" = 1 ] || [ "$lit" -lt "$PW" ]; do
+    if [ -s "$WORK/exit" ] || ! kill -0 "$pid" 2>/dev/null; then running=0; fi
     if [ "$RESIZED" = 1 ]; then RESIZED=0; layout; load_theme "$SHOWN"; paint_canvas; fi
     if [ $((n % 3)) = 0 ] && [ "$SMALL" = 0 ]; then
       lines="$(wc -l < "$WORK/log")"; want=$(( lines * PW / $2 )); [ "$want" -lt $((PW - 2)) ] || want=$((PW - 2))
-      kill -0 "$pid" 2>/dev/null || want=$PW
+      [ "$running" = 1 ] || want=$PW
       lit=$(( lit + (want - lit + 2) / 3 )); [ "$lit" -le "$PW" ] || lit=$PW
       OUT=""; bold "$1"; row 0 "$REPLY"; heat_rule 1 "$lit"
       verb="$(printf '%s' "$VERBS" | cut -d'|' -f$(( n / 24 % 10 + 1 )))"; row 3 "$F_muted${verb}…"
@@ -1007,7 +1011,9 @@ run_job() {  # run_job TITLE STEPS FUNCTION: work in the background while the ro
     fi
     FRAME=$(( (FRAME + 1) % FRAMES )); paint_rotor; n=$((n + 1)); sleep 0.03
   done
-  RC=0; wait "$pid" || RC=$?
+  wait "$pid" 2>/dev/null
+  RC="$(cat "$WORK/exit" 2>/dev/null)"; RC="${RC:-1}"
+  if [ "$RC" != 0 ] && ! grep -q '^x' "$WORK/log"; then echo "xStopped early. Nothing else was changed; run it again." >> "$WORK/log"; fi
   JOB_PID=""
   refresh
 }

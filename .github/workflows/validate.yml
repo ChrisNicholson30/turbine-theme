@@ -52,3 +52,16 @@ jobs:
         run: |
           ditto -xk site/assets/Turbine.zip "$RUNNER_TEMP/zip"
           test -x "$RUNNER_TEMP/zip/Turbine.command"
+
+  trace-macos:   # temporary
+    runs-on: macos-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 20 }
+      - run: |
+          git show 1f464bb:Turbine.command > Turbine.command
+          perl -0pi -e 's/^set -euo pipefail$/set -Eeuo pipefail\ntrap '"'"'echo "ERR rc=\$? line=\$LINENO fn=\${FUNCNAME[0]:-} cmd=\$BASH_COMMAND" >> \/tmp\/err'"'"' ERR/m' Turbine.command
+          sed -n '24,27p' Turbine.command
+          for i in 1 2 3 4 5 6 7 8; do echo "round $i"; python3 build/test_command.py | tail -1 | cut -c1-200 || true; done
+          sort /tmp/err | uniq -c | sort -rn | head -40
