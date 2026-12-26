@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 2,
+  "policyVersion": "turbine-v1",
+  "defaultBase": "origin/main",
+  "checks": [
+    { "id": "no-hosted-ci", "label": "No GitHub Actions workflows", "executable": "sh",
+      "args": ["-c", "test ! -e .github/workflows && test -z \"$(git ls-files .github/workflows)\""] },
+    { "id": "generated-files", "label": "Generated files match the token source", "executable": "python3",
+      "args": ["-B", "build/build_theme.py", "--check"] },
+    { "id": "theme-json", "label": "Theme JSON is well-formed", "executable": "python3",
+      "args": ["-c", "import json; json.load(open('themes/turbine.json'))"] },
+    { "id": "schema-and-contrast", "label": "Current schema keys and WCAG AA", "executable": "python3",
+      "args": ["-B", "build/validate_turbine.py", "themes/turbine.json", "build/schema_keys.txt"] },
+    { "id": "schema-pinned", "label": "Pinned v0.2.0 build validates", "executable": "sh",
+      "args": ["-c", "d=$(mktemp -d) && trap 'rm -rf \"$d\"' EXIT && python3 -B build/build_theme.py --strict --out \"$d/turbine.json\" && python3 -B build/validate_turbine.py \"$d/turbine.json\" build/schema_keys_v0.2.0.txt"] },
+    { "id": "contrast-report", "label": "Contrast and colour-vision report passes and is current", "executable": "sh",
+      "args": ["-c", "python3 -B build/build_theme.py --report && git diff --exit-code -- docs/contrast.md"] },
+    { "id": "installer-syntax", "label": "Installer parses in Apple's bash", "executable": "sh",
+      "args": ["-c", "/bin/bash -n Turbine.command"] },
+    { "id": "installer-menu", "label": "Installer menu, start to finish, three times", "executable": "sh",
+      "args": ["-c", "for i in 1 2 3; do python3 -B build/test_command.py || exit 1; done"], "timeoutMs": 360000 },
+    { "id": "installer-commands", "label": "Every app installed and removed, with Terminal and the daily update", "executable": "python3",
+      "args": ["-B", "build/test_install.py", "-v"], "result": "unittest", "timeoutMs": 180000 }
+  ]
+}

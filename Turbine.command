@@ -370,11 +370,22 @@ terminal_default() {
     defaults write com.apple.Terminal "Startup Window Settings" -string "$1"
 }
 
+terminal_holds() {  # Terminal saves its own settings as it starts, over ours: write again until it stays
+  local held=0 _
+  for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+    sleep 1
+    if [ "$(defaults read com.apple.Terminal "Default Window Settings" 2>/dev/null || true)" = "$1" ]; then
+      held=$((held + 1)); [ "$held" -lt 3 ] || return 0
+    else held=0; terminal_default "$1" || return 1; fi
+  done
+  return 1
+}
+
 switch_terminal() {
   local name before; name="$(title "$VARIANT")"
   before="$(defaults read com.apple.Terminal "Default Window Settings" 2>/dev/null || echo Basic)"
   case "$before" in Turbine*) ;; *) printf '%s\n' "$before" > "$APP_DIR/terminal-before" ;; esac
-  if open "$(app_dir terminal)/$name.terminal" && sleep 1 && terminal_default "$name"; then ok "Terminal: $name"
+  if open "$(app_dir terminal)/$name.terminal" && sleep 1 && terminal_default "$name" && terminal_holds "$name"; then ok "Terminal: $name"
   else fail "Terminal: could not switch it. Open $name.terminal from $(app_dir terminal)"; fi
 }
 
