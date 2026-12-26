@@ -806,9 +806,10 @@ nth() { shift "$1"; REPLY="$1"; }   # nth N list...
 
 # -------- install
 draw_install() {
-  local n v help
+  local n v help from="${REF##*/}"
   clear_panel; count $LIST; n=$REPLY
-  head_line "Install" "$( [ -n "$LOCAL" ] && echo "from this folder" || echo "from GitHub, $REF" )"
+  if [ -n "$LOCAL" ]; then from="this folder"; else from="GitHub, ${from:0:20}"; fi
+  head_line "Install" "from $from"
   draw_apps
   v="$(title "$VARIANT")"; v="${v#Turbine }"
   item 11 $(( SEL == n + 1 )) "Variant" ""; put 11 $((PW - ${#v} - 5)) "${F_flame}‹ $F_text$v$F_flame ›"
