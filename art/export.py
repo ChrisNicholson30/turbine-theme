@@ -48,35 +48,54 @@ def icon(tile_path: str, full_path: str, marks_dir: str) -> None:
     marks[1].save(SITE / "favicon-32.png", optimize=True)
 
 
-# scene: (true-black toe, [(file, size or None for as rendered)])
+# scene: [(file, size, view)]. `view` is (centre x, centre y, width) in scene units for crops of the
+# orthographic front-on master, which spans 7 units around the hub; None takes the frame as rendered.
+SPAN = 7.0
 SCENES = {
-    "mac-burner": (0.0, [("turbine-mac-6k-burner", None)]),
-    "mac-throat": (0.0, [("turbine-mac-6k-throat", None)]),
-    "iphone": (TOE, [("turbine-iphone-17-pro-4k", None)]),
-    "ipad-landscape": (TOE, [("turbine-ipad-11-4k-landscape", None)]),
-    "ipad-portrait": (TOE, [("turbine-ipad-11-4k-portrait", None)]),
-    "watch": (TOE, [("turbine-watch-ultra-49mm", (422, 514)), ("turbine-watch-46mm", (416, 496)), ("turbine-watch-42mm", (374, 446))]),
+    "mac-burner": [("turbine-mac-6k-burner", (6016, 3384), None)],
+    "throat": [
+        ("turbine-mac-6k-throat", (6016, 3384), (1.35, -0.10, 8.6)),
+        ("turbine-iphone-17-pro-4k", (1766, 3840), (0.25, 1.75, 4.415)),
+        ("turbine-ipad-11-4k-landscape", (3840, 2647), (-0.90, 0.55, 7.6)),
+        ("turbine-ipad-11-4k-portrait", (2647, 3840), (0.15, 1.00, 5.652)),
+    ],
+    "watch": [("turbine-watch-ultra-49mm", (422, 514), None), ("turbine-watch-46mm", (416, 496), None), ("turbine-watch-42mm", (374, 446), None)],
 }
 
 
+def sample(rgb: np.ndarray, box: tuple[float, float, float, float], size: tuple[int, int]) -> np.ndarray:
+    """Resample a sub-pixel window (x0, y0, x1, y1) in float, one channel at a time."""
+    return np.stack([np.asarray(Image.fromarray(rgb[..., c]).resize(size, BIG, box=box)) for c in range(3)], -1)
+
+
 def fit(rgb: np.ndarray, size: tuple[int, int]) -> np.ndarray:
-    """Centre-crop to the target shape, then resample in float."""
+    """Largest centred window with the target shape."""
     (w, h), (H, W) = size, rgb.shape[:2]
-    cw, ch = min(W, round(H * w / h)), min(H, round(W * h / w))
-    x, y = (W - cw) // 2, (H - ch) // 2
-    planes = [Image.fromarray(rgb[y:y + ch, x:x + cw, c]).resize(size, BIG) for c in range(3)]
-    return np.stack([np.asarray(p) for p in planes], -1)
+    if (W, H) == size:
+        return rgb
+    cw, ch = min(W, H * w / h), min(H, W * h / w)
+    return sample(rgb, ((W - cw) / 2, (H - ch) / 2, (W + cw) / 2, (H + ch) / 2), size)
+
+
+def view(rgb: np.ndarray, size: tuple[int, int], at: tuple[float, float, float]) -> np.ndarray:
+    """A window onto the master in scene units. Beyond its edge there is only unlit floor."""
+    (w, h), (cx, cy, wide), n = size, at, rgb.shape[0]
+    k, tall = n / SPAN, wide * h / w
+    x0, y0 = (cx - wide / 2 + SPAN / 2) * k, (SPAN / 2 - cy - tall / 2) * k
+    x1, y1 = x0 + wide * k, y0 + tall * k
+    pad = max(0, int(np.ceil(max(-x0, -y0, x1 - n, y1 - n)))) + 8
+    grown = np.pad(rgb, ((pad, pad), (pad, pad), (0, 0)))
+    return sample(grown, (x0 + pad, y0 + pad, x1 + pad, y1 + pad), size)
 
 
 def walls(src: str, *names: str) -> None:
     WALLS.mkdir(exist_ok=True)
     for scene in names or SCENES:
-        toe, files = SCENES[scene]
-        rgb = post.crush(post.bloom(post.load16(Path(src) / f"{scene}.png")), toe)
-        for name, size in files:
-            out = post.to8(fit(rgb, size) if size else rgb)
+        rgb = post.crush(post.bloom(post.load16(Path(src) / f"{scene}.png")), 0 if scene == "mac-burner" else TOE)
+        for name, size, at in SCENES[scene]:
+            out = post.to8(view(rgb, size, at) if at else fit(rgb, size))
             Image.fromarray(out).save(WALLS / f"{name}.png", optimize=True)
-            print(name, out.shape[1], "x", out.shape[0], f"{(out.max(-1) == 0).mean():.0%} unlit")
+            print(name, out.shape[1], "x", out.shape[0], f"{(out.max(-1) == 0).mean():.0%} unlit", flush=True)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,9 @@
-"""The Turbine wallpapers.  python wallpapers.py SCENE WIDTH HEIGHT SAMPLES out.png
+"""The Turbine wallpapers.  python wallpapers.py SCENE WIDTH HEIGHT SAMPLES out.png [x0,x1,y0,y1]
 
-    mac-burner      6016 3384 56      iphone    1766 3840 64      ipad-landscape  3840 2647 56
-    mac-throat      6016 3384 48      watch     1688 2056 64      ipad-portrait   2647 3840 48
+    throat  4900 4900 SPP      mac-burner  6016 3384 SPP      watch  1688 2056 64
+
+The optional window (fractions of the frame, y up) renders just that part, for tests.
+export.py crops the shipped sizes out of these.
 """
 import sys
 import scene
@@ -29,17 +31,13 @@ def drum(top=.16,r=.56):  # solid turned hub with the fire down inside it
     vm=titanium('vane',film_ramp([(0,30),(1,40)]),rough=.22,brush=0,noise_amt=1)
     for i in range(11): blade(f'v{i}',vm,.13,r-w-.01,lambda u:.10+.12*u,L(.4,.82),lambda u:.75*u,L(.12,.06),L(.1,.1),lambda u:-.12,phase=2*math.pi*i/11,nr=40,n=30)
     lathe('hub2',[(max(1e-4,.15*math.sin(q)),.20*math.cos(q)-.10) for q in np.linspace(0,math.pi/2,40)]+[(.15,-.5)],titanium('h2',film_ramp([(0,50),(1,38)]),rough=.18,brush=0,noise_amt=1))
-if sc=='mac-throat':      # front-on, matches phone, pad and watch
-    nest(); studio(SB,ambient=(.03,.031,.036)); camera((1.35,-.1,14),(1.35,-.1,0),ortho=8.6)
+if sc=='throat':    # front-on. Orthographic, so every crop of it is a valid view: Mac, iPhone and iPad all come from this
+    nest(); studio(SB,ambient=(.03,.031,.036)); camera((0,0,14),(0,0,0),ortho=7.)
 elif sc=='mac-burner':    # macro with a solid drum
     rotor(9,.55,2.3,noise=5,ch=(.70,2.35)); drum(); fl()
     studio(SB,ambient=(.03,.031,.036)); camera((-2.5,-3.2,3.9),(-.30,-.02,.05),lens=54,dof=(5.1,2.4),roll=math.radians(-6))
-elif sc=='iphone':  # nested stages rising from the lower third; the clock sits on black
-    nest(); studio(SB,ambient=(.03,.031,.036)); camera((.25,1.75,14),(.25,1.75,0),ortho=9.6)
-elif sc=='ipad-landscape':
-    nest(); studio(SB,ambient=(.03,.031,.036)); camera((-.9,.55,14),(-.9,.55,0),ortho=7.6)
-elif sc=='ipad-portrait':
-    nest(); studio(SB,ambient=(.03,.031,.036)); camera((.15,1.0,14),(.15,1.0,0),ortho=8.2)
 elif sc=='watch':  # sunrise: flame low, arcs fading up into unlit pixels
     rotor(7,.50,1.66); core(); fl(); studio(SB,ambient=(.02,.021,.025)); camera((0,.62,14),(0,.62,0),ortho=3.5)
+if len(sys.argv)>6:
+    r=s.render; r.use_border=r.use_crop_to_border=True; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=map(float,sys.argv[6].split(','))
 render(out)
