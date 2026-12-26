@@ -1,87 +1,152 @@
-# Turbine — build decisions
+# Turbine: design decisions
 
-Where the shipped theme departs from `design-brief-v2.md`, and why. Each entry follows the same shape: **what changed → why → evidence → cost**. Everything here was checked against Zed's source on the main branch (September 2026), not remembered.
+What changed in 2.0, what was tried, and why the winner won. The palette lives in [`build/tokens.py`](../build/tokens.py); the measurements are in [`contrast.md`](contrast.md).
 
-## 1. A `ghost` token was added to the content layer
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"git0":"#FF803D","gitBranchLabel0":"#140A04","cScale0":"#A0DCF5","cScaleLabel0":"#16171A","cScaleInv0":"#46474E","cScale1":"#81BEFF","cScaleLabel1":"#16171A","cScaleInv1":"#46474E","cScale2":"#C9B0F7","cScaleLabel2":"#16171A","cScaleInv2":"#46474E","cScale3":"#EED681","cScaleLabel3":"#16171A","cScaleInv3":"#46474E","cScale4":"#F2A670","cScaleLabel4":"#16171A","cScaleInv4":"#46474E","cScale5":"#F0A3B7","cScaleLabel5":"#16171A","cScaleInv5":"#46474E","cScale6":"#A0DCF5","cScaleLabel6":"#16171A","cScaleInv6":"#46474E","cScale7":"#81BEFF","cScaleLabel7":"#16171A","cScaleInv7":"#46474E","cScale8":"#C9B0F7","cScaleLabel8":"#16171A","cScaleInv8":"#46474E","cScale9":"#EED681","cScaleLabel9":"#16171A","cScaleInv9":"#46474E","cScale10":"#F2A670","cScaleLabel10":"#16171A","cScaleInv10":"#46474E","cScale11":"#F0A3B7","cScaleLabel11":"#16171A","cScaleInv11":"#46474E"}}}%%
+mindmap
+  root((Turbine))
+    Idea
+      Heat-tinted titanium
+      Structure runs cool
+      Data runs hot
+      One flame marks where you are
+    Source
+      tokens.py in OKLCH
+      color.py gamut and contrast
+      Gates
+        WCAG AA text
+        Colour-vision separation
+        Zed schema keys
+        Files match the generator
+    Editors
+      Zed
+        190 keys and 58 captures
+        Vim pills
+        Git and diffs
+      Xcode
+    Command line
+      Claude Code
+        3 themes
+        Orange robot
+        244 aviation spinner verbs
+        Plugin
+      Terminals
+        Terminal.app
+        iTerm2
+        Ghostty
+        Warp
+    Identity
+      Rendered icon
+      Small-size mark
+      Wallpapers
+        Mac 6K
+        iPhone 17 Pro
+        iPad 11-inch
+        Apple Watch
+      Site
+    Delivery
+      Turbine.command
+        Menu
+        Commands
+      Checksums
+      Daily updates
+```
 
-- **What changed:** A fourth content weight, `ghost`, sits between `muted` and `disabled`. It drives predictive text (`predictive`, `syntax.predictive`), input placeholders (`text.placeholder`, `icon.placeholder`) and the terminal's dim-text slots (`bright_black`, `dim_white`).
-- **Why:** The brief maps all of these to `disabled`, but its own validator requires every syntax capture to clear 4.5:1 against the canvas. `disabled` scores 3.49:1, 3.37:1 and 2.84:1 across the variants, so the brief as written fails its own gate on `syntax.predictive`. Placeholders are read too ("Search files…" in the command palette), and that input sits on the elevated surface.
-- **Evidence:** Values were chosen by walking the straight line from `disabled` toward `muted` and stopping at the first point that clears 4.55:1 on all three surfaces: `#7B838A`, `#868F97`, `#636A72`. Worst case is 4.58:1 on the dark elevated surface.
-- **Cost:** One extra token. `text.disabled`, `icon.disabled`, `hidden`, `ignored`, `unreachable` and `editor.invisible` still use `disabled`, so the brief's "disabled sits below 4.5:1 by design" exception is untouched.
+## 1. The idea
 
-## 2. Subsonic `accent` darkened from `#0F7A66` to `#0C7763`
+Heat titanium and it grows a clear oxide film. Light reflected from the top and bottom of that film interferes, and the thickness alone decides which colour you see. [`art/oxide.py`](../art/oxide.py) computes the sequence, and each syntax colour takes its hue from one point on it.
 
-- **What changed:** Two steps darker per channel.
-- **Why:** The brief only checked `text.accent` on the canvas (4.79:1). It also renders on `surface` (tab bar, status bar, matched characters in pickers) where the original scored 4.42:1 and missed AA. Section 5 of the brief promises every text-bearing pair clears AA; honouring that beat honouring the literal hex.
-- **Evidence:** `#0C7763` gives 4.61:1 on `surface`, 4.99:1 on `bg`, 5.48:1 on `elevated`. The dark accents were already above 8:1 everywhere and are unchanged.
-- **Cost:** A barely perceptible shift in the light variant's identity colour.
+| Token | Film | Used for |
+|---|---|---|
+| `blue` | 50 nm | Functions, information, modified files |
+| `ice` | 74 nm | Types |
+| `straw` | 119 nm | Strings |
+| `copper` | 130 nm | Numbers, constants |
+| `rose` | 137 nm | Escapes, macros, attributes |
+| `violet` | 157 nm | Keywords |
+| `flame` | burning, not oxide | Caret, focus, active line, current match |
 
-## 3. One interaction ramp: hover is `border`, pressed is `border_hi`
+Green, amber and red are never syntax. In an editor they always mean git or diagnostics, so a red word is always a problem.
 
-- **What changed:** `element.hover` and `ghost_element.hover` use `border`; `element.active` and `ghost_element.active` use `border_hi`. The brief had ghost hover at `surface` and element hover at `elevated`.
-- **Why:** Ghost elements are the rows in the project panel, the outline panel and every toolbar, and those panels are painted `surface`. A `surface` hover on a `surface` panel is invisible in all three variants. `elevated` was no better: menus and popovers are `elevated`, so hovering a menu item would also vanish.
-- **Evidence:** The two neutrals are visible on every surface: `border` sits at least one step above `elevated` in the dark variants and one step below `surface` in Subsonic (a conventional darker hover on a light theme). Text on hover is at least 10:1 and on pressed at least 7:1 in every variant.
-- **Cost:** `border` and `border_hi` now serve as fills as well as lines. The brief already used them that way for the pressed state and the scrollbar thumb, so the ramp is a generalisation, not a new idea.
+## 2. Colour, round one: five directions
 
-## 4. Status backgrounds carry their hue
+![Five colour directions in the same editor mock-up](img/colour-round-1.jpg)
 
-- **What changed:** Every `*.background` status key is its hue at 12 % alpha; every `*.border` is the hue at 40 %. The brief set all fourteen backgrounds to flat `surface` and all borders to flat `border`.
-- **Why:** Zed uses these for diagnostic hover popovers, edit-prediction diff previews, tinted buttons and inlay-hint chips. A flat grey loses the error-versus-warning distinction and makes predicted deletions look like predicted insertions.
-- **Evidence:** `ui::TintColor` paints `text` on these backgrounds and reserves the hue for icons and borders, so the text pairs are all above 10:1 and the icon pairs clear the 3:1 non-text floor (worst case 3.90:1 on Subsonic). Zed's own fallback derives these from the foreground at 25 %; 12 % keeps Turbine quieter and matches Zed's diff-row defaults.
-- **Cost:** None to the token count.
-
-## 5. Editor highlights are translucent and distinct
-
-- **What changed:** `editor.highlighted_line.background` is `accent` at 15 % (was identical to the cursor line, so jump-to-line and bookmarks were invisible). Document highlights use `accent` at 20 % for reads and `yellow` at 20 % for writes (the brief used opaque `sel` for both, hiding the read/write distinction the language server provides). `drop_target.background` is `accent` at 20 % so the pane under a drag stays readable.
-- **Cost:** `sel` is still the selection, the search hit and the bracket match, exactly as the brief specifies.
-
-## 6. Terminal dim-text slots use `ghost`
-
-- **What changed:** `terminal.ansi.bright_black` (the brief had `surface`) and `terminal.ansi.dim_white` (the brief had `disabled`).
-- **Why:** Bright black is the de-facto dim-text slot: zsh autosuggestions, fish completions, git metadata and most TUI secondary text. With the brief's mapping that text would be `#0E1113` on a `#000000` terminal in Hypersonic. Faint text (SGR 2) is still text you are meant to read.
-- **Cost:** `terminal.ansi.black` still maps to `surface` and `dim_black` to `disabled`, both background-family slots by convention.
-
-## 7. Player selections
-
-- **What changed:** Slot 0 (the local user) uses the opaque `sel` token as the brief specifies. Slots 1–7 (collaborators) use their hue at 25 % alpha.
-- **Why:** Collaborator selections overlay your own text and cursor line. Zed's `apply_theme_color_defaults` derives `element.selection_background` from slot 0 and forces 25 % alpha if it is opaque, so opaque `sel` in slot 0 is safe.
-
-## 8. Extra syntax captures
-
-- **What changed:** Seven captures that Zed's bundled One theme styles but the brief omitted were added, all through existing tokens: `variable.parameter` and `namespace` → `text`; `selector` → `purple`; `selector.pseudo` → `orange`; `punctuation.markup` → `muted`; `diff.plus` → `green`; `diff.minus` → `red`.
-- **Cost:** None; every one clears AA.
-
-## 9. The shipped file targets Zed's current schema, not v0.2.0
-
-- **What changed:** `themes/turbine.json` carries all 189 keys of Zed's current `ThemeStyleContent`. The brief's pinned v0.2.0 list (142 keys) is kept as `build/schema_keys_v0.2.0.txt`, and `--strict` emits a file limited to it. CI validates both.
-- **Why:** Zed's `fallback_themes.rs` gives unset `version_control.*` keys hardcoded stock colours rather than deriving them from `created` and `deleted`. A v0.2.0-only file therefore shows Zed's green and red in the git gutter and diff rows, off-palette and untested for contrast. The same is true of the minimap thumb, the active search match and the debugger line.
-- **Evidence:** The key list was extracted from the `rename = "…"` attributes of `ThemeStyleContent`, `ThemeColorsContent` and `StatusColorsContent` in `crates/settings_content/src/theme.rs`, excluding the deprecated `scrollbar_thumb.background` alias. `ThemeStyleContent` has no `deny_unknown_fields`, so older Zed builds load the same file and ignore what they do not know. The generator refuses to build if its key map and that list ever disagree.
-- **How the 47 newer keys are mapped:**
-
-| Group | Mapping |
+| Direction | Verdict |
 |---|---|
-| `version_control.*` | added `green`, deleted `red`, modified `yellow`, renamed `blue`, conflict `orange`, ignored `disabled`; word marks at 35 %, conflict regions at 15 % |
-| `editor.diff_hunk.*` | `green` and `red` at 12 % filled, 6 % hollow, 36 % hollow border (Zed's own ratios) |
-| `search.active_match_background` | `accent` at 40 %, stronger than the `sel` match colour |
-| `editor.hover_line_number` | `text` |
-| `editor.debugger_active_line.background` | `yellow` at 20 %; `debugger.accent` is `red` for breakpoints |
-| `minimap.thumb.*` | `border_hi` at 40 / 60 / 70 %, opaque `border_hi` edge |
-| `scrollbar.thumb.active_background` | `disabled`, the next neutral step after `border_hi` |
-| `panel.overlay_*` | `surface` and `border`, same as panels |
-| `element.selection_background` | `accent` at 25 % |
-| `drop_target.border` | `accent` |
-| `vim.*` | see §10 |
+| A, straw accent | Gold caret, gold types and an amber warning were three yellows with three meanings |
+| B, anodised blue accent | Calm and competent, and looks like every other dark theme |
+| C, Afterburner | The orange was the best thing on the sheet, but spread over keywords it became noise |
+| D, Monocrystal | Beautiful in a still, too quiet to scan |
+| E, violet flash | Straw keywords pull the eye to `let` and `pub`, the least interesting words on the page |
 
-## 10. Vim mode pills
+What carried forward: the full oxide sequence from A, and C's orange held back for one job.
 
-- **What changed:** Each vim mode gets a tinted pill in the status bar: normal and helix-normal `accent`, insert `green`, replace `red`, visual modes and helix-select `purple`, all at 20 % with `text` on top. Yank flashes `yellow` at 25 %; helix jump labels are `red`.
-- **Why:** Mode awareness is the whole game in modal editing. Zed's default is no colour at all.
-- **Evidence:** `vim/src/mode_indicator.rs` only paints a custom pill when both background and foreground are non-transparent, so the keys are safe to set. Text on every pill is above 8:1.
-- **Cost:** Non-vim users never see them.
+## 3. Colour, round two: one rule, four treatments
 
-## 11. Open items from the brief
+![Four treatments of the cool-structure, hot-data rule](img/colour-round-2.jpg)
 
-- **"185 keys":** Not reproduced. The v0.2.0 list has 142 top-level style properties (139 colour/appearance keys plus `players`, `accents`, `syntax`). 139 + 42 brief captures + 3 containers = 184, which is the closest plausible origin. Zed's current schema has 189.
-- **Governance:** Licence is MIT (see `LICENSE`). Contribution route and palette arbitration remain undecided.
+Splitting the hues by temperature fixed the scanning problem: cool words are the skeleton, warm words are the values. F1's neutral graphite and F4's deeper chroma were combined for the final palette. F2 and F3 showed that the caret has to be the flame; in blue or straw it disappears into the code.
 
-#turbine #zed-theme #design-brief
+## 4. Measured, then corrected
+
+Three choices changed because a measurement failed:
+
+- **Violet and blue merged for red-green colour blindness.** The distance between them was 2.8 in the dark variants and 1.5 in the light one (OKLab ΔE × 100). They are now separated by lightness as well as hue. The floors are 4.5 under simulated protanopia, deuteranopia and tritanopia, and 7 for typical vision.
+- **Straw and copper had the same problem** and the same fix, so strings are clearly lighter than numbers in every variant.
+- **Subsonic's flame missed 4.5:1 on the active line** at 4.34:1, and its blue missed on panels at 4.42:1. Both were darkened.
+
+## 5. The three variants
+
+| Variant | Canvas | Notes |
+|---|---|---|
+| Hypersonic | `#000000` | Unlit pixels on OLED. Text is held a little below full brightness, because maximum contrast on true black smears for many readers |
+| Supersonic | `#16171A` | Neutral graphite, so the hues are the only colour in the room |
+| Subsonic | Cool near-white | The old cream canvas tinted every colour on it. Ceramic does not |
+
+## 6. The icon
+
+![Eight steps from the first rotor to the finished icon](img/icon-rounds.jpg)
+
+Read left to right, top to bottom. The first rotors were dark and thin, and the three-blade version read as a ship's propeller. The core was blown out to white, then the housing looked like camouflage. A ringed hub looked like an eyeball, and a polished one hid the fire. The final version looks down the throat: a second compressor stage silhouetted against the flame, set in forged carbon composite.
+
+The metal is not painted. It is a physical titanium conductor under a TiO₂ film whose thickness changes along each blade, so the renderer produces the colours. Below 48 px the housing and the second stage turn to mud, so small sizes use a separate seven-blade vector mark ([`art/mark.py`](../art/mark.py)).
+
+## 7. The wallpapers
+
+![Wallpaper composition trials](img/wallpaper-rounds.jpg)
+
+The low camera angles were the most dramatic, but the hub ring floated in mid-air with nothing holding it up. A solid turned drum with the fire down inside it fixed that and became **Burner**. The front-on nested rotor became **Throat**. The iPhone and iPad versions are crops of that same render, so the devices match exactly. The Watch gets a simpler single-stage rotor, because the nested one is too fine at 422 pixels wide.
+
+Composition follows each screen: the iPhone rotor sits low so the clock lands on black, Throat leaves the right side of the Mac clear for desktop icons, and the Watch face fades upwards into unlit pixels.
+
+## 8. Zed decisions
+
+These carry over from 1.x and still hold.
+
+- **Current schema, not v0.2.0.** The shipped file sets all 190 keys of Zed's current theme schema. Unset `version_control.*` keys fall back to Zed's stock green and red, which would be off-palette in the gutter. Older builds ignore keys they do not know, and `--strict` still emits a v0.2.0-only file.
+- **`ghost` is a legible floor.** Comments, line numbers, placeholders, predictive text and the terminal's bright black are all read, so they all clear 4.5:1. `disabled` is for inert controls and invisibles only.
+- **One interaction ramp.** Hover is `border`, pressed is `border_hi`, on every surface. A hover that matches its panel is invisible.
+- **Status backgrounds carry their hue** at 12 %, so an error popover does not look like a warning.
+- **Passive matches are cool, the current one is hot.** Search results are blue washes; the match you are on is flame.
+- **Vim pills.** Normal is blue, visual is violet, replace is red, and insert is flame: the burner is lit when keystrokes land in the file.
+
+## 9. Claude Code decisions
+
+- **The robot is a theme token.** `clawd_body` and `clawd_background` are not in the published documentation. They were found in the CLI and confirmed by running it. If a future release renames them, the robot returns to its default colour and nothing else changes.
+- **Claude Code does not paint its own canvas.** It uses the terminal's background and default text. The theme matches exactly only when the terminal, or Zed's terminal panel, also runs Turbine. That is why the terminal ports exist.
+- **The spinner replaces, not appends.** `mode: replace` means every verb is aviation. The list is [`ports/claude-code/spinner-verbs.json`](../ports/claude-code/spinner-verbs.json).
+
+## 10. Installer decisions
+
+- **One file, two ways in.** `Turbine.command` opens a menu when it is double-clicked or run on its own, and takes commands for scripts and the daily update. It replaced `install.sh`.
+- **The artwork is computed.** The rotor is a small awk shader that draws two pixels per character cell with `▀`, using the oxide ramp. The wordmark, the progress line and every menu colour come from the tokens. Terminals limited to 256 colours get a mapping that holds the hues, because the nearest match turns the flame salmon.
+- **It is tested on a real Mac.** [`build/test_command.py`](../build/test_command.py) drives the whole menu on macOS and Linux in CI. Three bugs showed only on macOS: Apple's bash reads the bytes of `▌` as part of a variable name; a helper process that ends mid-redraw interrupts the write; and controlling Terminal from another app stops at a permission prompt.
+- **The menu forgives, the work does not.** A failed redraw is drawn again. Installing runs as a separate job that stops at the first error and always says why.
+- **It never edits Zed's settings.** Those files allow comments, which a rewrite would destroy. It prints the snippet instead.
+- **It edits Claude Code's settings only when asked**, after a timestamped backup, and refuses if the file is not valid JSON. Uninstalling puts the previous theme and spinner back, unless you have changed them since.
+- **Every download is checked** against `ports/manifest.txt` before anything is replaced.
+- **The zip exists for one reason.** A browser drops the executable bit from a plain download, and a double-click then fails. A zip keeps it.
+
+The original 1.x brief is kept in [`design-brief-v2.md`](design-brief-v2.md) for history. Its palette is retired.

@@ -24,3 +24,31 @@ jobs:
         run: python3 build/build_theme.py --report
       - name: Theme JSON is well-formed
         run: python3 -c "import json; json.load(open('themes/turbine.json'))"
+      - name: Installer menu, start to finish
+        run: python3 build/test_command.py
+
+  installer-macos:
+    runs-on: macos-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Installer menu, start to finish, on Apple's own bash and awk
+        run: for i in 1 2 3; do python3 build/test_command.py; done   # keyboard timing varies
+      - name: Every app, with the daily update and Terminal, on a real Mac
+        run: |
+          mkdir -p ~/.claude && echo '{"theme":"light"}' > ~/.claude/settings.json
+          defaults read com.apple.Terminal "Default Window Settings" || echo "(no default set)"
+          ./Turbine.command install --only all --apply
+          ./Turbine.command status
+          launchctl list | grep co.cn-design.turbine-theme
+          plutil -lint ~/Library/LaunchAgents/co.cn-design.turbine-theme.plist
+          plutil -lint ~/Library/Developer/Xcode/UserData/FontAndColorThemes/Turbine*
+          test "$(defaults read com.apple.Terminal 'Default Window Settings')" = "Turbine Supersonic"
+          ~/.local/share/turbine-theme/Turbine.command uninstall
+          test "$(defaults read com.apple.Terminal 'Default Window Settings')" != "Turbine Supersonic"
+          grep -q '"theme": "light"' ~/.claude/settings.json
+          if launchctl list | grep co.cn-design.turbine-theme; then echo 'the daily update is still loaded'; exit 1; fi
+      - name: The downloadable zip opens as an executable
+        run: |
+          ditto -xk site/assets/Turbine.zip "$RUNNER_TEMP/zip"
+          test -x "$RUNNER_TEMP/zip/Turbine.command"

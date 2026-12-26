@@ -1,0 +1,13 @@
+{
+  "name": "turbine",
+  "version": "2.0.0",
+  "description": "Turbine for Claude Code: Hypersonic (OLED), Supersonic (dark) and Subsonic (light).",
+  "author": {
+    "name": "Christopher Nicholson"
+  },
+  "repository": "https://github.com/chrisnicholson30/turbine-theme",
+  "license": "MIT",
+  "experimental": {
+    "themes": "./themes/"
+  }
+}

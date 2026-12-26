@@ -1,150 +1,163 @@
+<p align="center"><img src="site/assets/logo-320.png" width="160" alt="Turbine icon: a heat-tinted titanium rotor around an orange core"></p>
+
 # Turbine
 
-A community-led theme family for [Zed](https://zed.dev). Three variants, one token model, one JSON file.
+One theme for [Zed](https://zed.dev), Claude Code, Xcode and your terminal, coloured the way titanium colours itself when it gets hot. Three variants, one token file, every tool the same.
 
 **Site:** https://chrisnicholson30.github.io/turbine-theme/
 
-| Variant | Appearance | Canvas | Use it for |
-|---|---|---|---|
-| **Turbine Hypersonic** | dark | `#000000` (OLED black) | Battery-critical work, OLED laptops, low light |
-| **Turbine Supersonic** | dark | `#14171A` | Desk default, long sessions, mixed lighting |
-| **Turbine Subsonic** | light | `#F7F4EF` (warm cream) | Daylight, glare, light-mode preference |
+| Variant | Canvas | Use it for |
+|---|---|---|
+| **Turbine Hypersonic** | `#000000` | OLED screens, low light |
+| **Turbine Supersonic** | `#16171A` graphite | The desk, long sessions |
+| **Turbine Subsonic** | `#F7F8F9` ceramic white | Daylight, glare |
 
-Every text-bearing pair in every variant clears WCAG AA (4.5:1), including text on selections, diff rows, diagnostic tints and vim mode pills. Most dark-variant pairs clear AAA. The computed table is in [`docs/contrast.md`](docs/contrast.md).
-
-## Showcase site
-
-`site/index.html` is a single-page showcase that re-themes itself live from the theme file: an engine-mode selector for the three regimes, a Zed window mockup painted from `turbine.json`, token gauges with live contrast ratios, the install steps, and a battery-aware nudge toward Hypersonic. It follows the OS colour scheme by default, remembers your choice, and answers to the keys 1, 2 and 3. Christopher's turbine emblem is the site logo and favicon (`site/assets/`).
-
-The `pages` workflow deploys it to https://chrisnicholson30.github.io/turbine-theme/ on every push to `main` that touches the site or theme. It publishes both ways: an Actions deployment (the repository's Pages source) and a `gh-pages` branch, so either Pages setting serves it. To preview locally, open `site/index.html` in a browser; no build step is needed. When the theme changes, `python3 build/build_theme.py --site` re-injects the JSON, and `--check` fails if the site is stale.
+The rule behind every colour: **structure runs cool, data runs hot, and one flame marks where you are.** Keywords, functions and types are violet, blue and ice. Strings, numbers and constants are straw and copper. The orange is the caret, the focused pane, the active line and the current match. Green, amber and red only ever mean git or diagnostics.
 
 ## Install
 
-**One command, kept up to date (macOS and Linux):**
-
 ```sh
-curl -fsSL https://raw.githubusercontent.com/chrisnicholson30/turbine-theme/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/chrisnicholson30/turbine-theme/main/Turbine.command | bash
 ```
 
-`install.sh` downloads `themes/turbine.json` into `~/.config/zed/themes/`, which Zed watches, so the theme appears in `theme selector` without a restart. It then keeps a local copy of itself in `~/.local/share/turbine-theme/` and registers a daily `update` with launchd on macOS, a systemd user timer on Linux, or cron as a fallback. The updater downloads only the theme file, validates it, and replaces the installed copy only when it changed.
+<p align="center"><img src="site/assets/installer.webp" width="800" alt="The installer menu in a terminal: a turning titanium rotor beside a list of apps to install Turbine for"></p>
+
+This opens the menu. It ticks the apps it finds; untick some, or tick **All apps**. Moving through the variants recolours the window, so you see each one before you choose.
+
+| In the menu | Does |
+|---|---|
+| **Install** | Puts the right file in each app you ticked. Can also switch Claude Code and Terminal to Turbine, and check for updates once a day |
+| **Update** | Fetches the latest files for the apps that have Turbine |
+| **Change variant** | Previews the three variants and switches Claude Code and Terminal |
+| **Uninstall** | From some apps or all of them. Claude Code and Terminal get back the settings they had before |
+
+To double-click instead, download [`Turbine.zip`](https://github.com/chrisnicholson30/turbine-theme/raw/main/site/assets/Turbine.zip) and open `Turbine.command` inside it. macOS blocks the first try, because the file comes from the internet and is not notarised by Apple. Allow it in System Settings → Privacy & Security → Open Anyway, or use the command above, which is not affected.
+
+After installing, two apps need nothing more and the others need one step:
+
+| App | Last step |
+|---|---|
+| **Claude Code**, **Terminal** | None if you left "Switch it on now" ticked. Restart Claude Code if it is open |
+| **Zed** | Open `theme selector` and pick a variant. To follow the system, paste the snippet the installer prints |
+| **Xcode** | Restart it, then Settings → Themes → Turbine |
+| **iTerm2** | Settings → Profiles → Colors → Color Presets → Import, from the path the installer prints |
+| **Ghostty** | Set `theme = light:Turbine Subsonic,dark:Turbine Supersonic` |
+| **Warp** | Settings → Appearance → Themes |
+
+Every download is checked against a list of checksums, and nothing is replaced until all of them match. Claude Code's settings are backed up before each change. Zed's settings are never edited, because they allow comments that a rewrite would destroy.
+
+<details>
+<summary>Without the menu</summary>
+
+The daily update keeps a copy at `~/.local/share/turbine-theme/Turbine.command`. Run it to open the menu again, or add a command:
 
 | Command | Does |
 |---|---|
-| `turbine.sh update` | Fetch the latest theme now |
-| `turbine.sh status` | Show what is installed, the schedule, and the last log lines |
-| `turbine.sh uninstall` | Remove the theme, the updater and its schedule |
-| `install.sh --no-auto` | Install without the daily updater |
-| `install.sh --ref <branch or tag>` | Track something other than `main` (also `TURBINE_REF=…`) |
-| `install.sh --variant hypersonic` | Print the `settings.json` snippet for that dark variant |
+| `Turbine.command install` | Install for every app it finds |
+| `Turbine.command install --only zed,claude --apply` | Install for two apps and switch Claude Code over |
+| `Turbine.command variant subsonic` | Switch Claude Code and Terminal to another variant |
+| `Turbine.command update` | Fetch the latest files |
+| `Turbine.command status` | Show what is installed |
+| `Turbine.command uninstall --only ghostty` | Remove it from one app; leave out `--only` to remove everything |
 
-The script never edits `settings.json`, because Zed's settings allow comments and a blind rewrite could damage them. It prints the snippet to paste instead.
+Other options: `--only all`, `--variant NAME`, `--no-auto`, `--ref BRANCH`. To pass them to the one-line install: `curl … | bash -s -- install --apply`.
 
-**As a dev extension (for working on the theme):**
+</details>
 
-1. Clone this repository.
-2. In Zed run `zed: install dev extension` and pick the cloned folder.
-3. Open `theme selector` and choose a Turbine variant.
+### Claude Code
 
-**From the extension store:** not yet published. `extension.toml` is ready for submission to [zed-industries/extensions](https://github.com/zed-industries/extensions).
+The theme colours the whole interface, including the robot, which is orange. Claude Code does not paint its own background, so the match is exact when the terminal around it, or Zed's terminal panel, also runs Turbine.
 
-## How the theme is built
+To install only the themes, as a plugin:
 
-Turbine is generated, not hand-written. `themes/turbine.json` is the output of `build/build_theme.py`, which resolves every key in Zed's current theme schema through a four-layer token model. Change a token and all three variants move together.
+```
+/plugin install turbine --marketplace ChrisNicholson30/turbine-theme
+```
 
-### The four-layer token model
+A plugin cannot change the spinner. For that, use the installer, or copy `spinnerVerbs` from [`ports/claude-code/spinner-verbs.json`](ports/claude-code/spinner-verbs.json) into `~/.claude/settings.json`. There are 244 of them, from *Spooling up* to *Vacating the runway*.
 
-| Layer | Tokens | Rule |
+### Zed, for development
+
+Clone this repository, run `zed: install dev extension` and pick the folder. The extension is not in the Zed store yet; `extension.toml` is ready for it.
+
+## Wallpapers and icon
+
+| Screen | Files in [`wallpapers/`](wallpapers) | Size |
 |---|---|---|
-| **Surface** | `bg` → `surface` → `elevated` | Three depths, never more |
-| **Content** | `text` → `muted` → `ghost` → `disabled` | Four weights (`ghost` is the legible floor for predictive text and placeholders) |
-| **Line** | `border` → `border_hi` → `accent` | Dividers → active rails → focus. The same two neutrals form the hover → active interaction ramp |
-| **Signal** | `accent`, `blue`, `green`, `yellow`, `orange`, `red`, `purple` | Seven hues, one semantic job each |
+| Mac, 6K | `turbine-mac-6k-burner`, `turbine-mac-6k-throat` | 6016 × 3384 |
+| iPhone 17 Pro | `turbine-iphone-17-pro-4k` | 1766 × 3840 |
+| iPad 11-inch | `turbine-ipad-11-4k-landscape`, `turbine-ipad-11-4k-portrait` | 3840 × 2647, 2647 × 3840 |
+| Apple Watch | `turbine-watch-ultra-49mm`, `-46mm`, `-42mm` | Native |
 
-Plus two state tokens: `sel` (selection, search hits, bracket match) and `active_ln` (cursor line). Translucent uses of a hue (diff rows, document highlights, status tints, vim pills) are the same token at a named alpha step, so they stay in sync too.
+The icon is in [`icon/`](icon): a 1024 px PNG, a macOS `.icns` and the small-size vector mark.
 
-### Token values
+Everything is path-traced in Blender from the scripts in [`art/`](art). The metal is not painted: it is titanium under a TiO₂ film whose thickness varies along each blade, and the renderer produces the colours.
+
+## Palette
 
 | Token | Hypersonic | Supersonic | Subsonic | Job |
 |---|---|---|---|---|
-| `bg` | `#000000` | `#14171A` | `#F7F4EF` | Editor canvas, gutter, terminal |
-| `surface` | `#0E1113` | `#1B1F23` | `#EFEBE4` | Panels, tab bar, status bar |
-| `elevated` | `#16191C` | `#22272C` | `#FFFFFF` | Menus, popovers |
-| `text` | `#EDEBE6` | `#E6E4E0` | `#22262B` | Primary content |
-| `muted` | `#99A1A8` | `#9BA4AC` | `#5A6169` | Comments, line numbers, punctuation |
-| `ghost` | `#7B838A` | `#868F97` | `#636A72` | Predictive text, placeholders, ANSI dim text |
-| `disabled` | `#5C646B` | `#646C74` | `#8B939B` | Inert controls, invisibles |
-| `border` | `#23282D` | `#2C3238` | `#D9D3CA` | Dividers, hover |
-| `border_hi` | `#39424A` | `#414A52` | `#B9B1A6` | Active rails, pressed |
-| `accent` | `#4FE3C1` | `#3FD3B4` | `#0C7763` | Identity, focus, types, hints |
-| `blue` | `#7FB4FF` | `#6BA8F5` | `#1D5FCC` | Functions, info, links, titles, renamed |
-| `green` | `#7BE38B` | `#6FD47F` | `#17714A` | Strings, created, success, added |
-| `yellow` | `#F2C94C` | `#E6BA45` | `#8A5A00` | Numbers, constants, modified, debugger line |
-| `orange` | `#FFB067` | `#F0A05E` | `#B4470F` | Attributes, warning, conflict |
-| `red` | `#FF7B72` | `#F2736B` | `#C0342B` | Errors, deleted, breakpoints |
-| `purple` | `#D9A6FF` | `#C79BF0` | `#7A3BB5` | Keywords, tags, macros, visual mode |
-| `sel` | `#123A38` | `#1D3B39` | `#CFE8E1` | Selection, search hit |
-| `active_ln` | `#0B0E10` | `#1A1E22` | `#EFECE6` | Cursor line |
+| `bg` | `#000000` | `#16171A` | `#F7F8F9` | Editor canvas, terminal |
+| `surface` | `#0F0F12` | `#1E1E22` | `#EEEEF1` | Panels, tab bar, status bar |
+| `elevated` | `#18181B` | `#26272B` | `#FFFFFF` | Menus, popovers |
+| `text` | `#DDDAD5` | `#E4E1DB` | `#24252C` | Code and prose |
+| `muted` | `#92939B` | `#999BA3` | `#5C5D67` | Punctuation, secondary text |
+| `ghost` | `#7E8087` | `#888992` | `#676872` | Comments, line numbers, placeholders |
+| `sel` | `#29294B` | `#343559` | `#D6D8F7` | Selection |
+| `flame` | `#FF803D` | `#FF803D` | `#BE4400` | Caret, focus, active line, current match |
+| `violet` | `#AE88F2` | `#AE88F2` | `#5620A6` | Keywords |
+| `blue` | `#7BBFFF` | `#7BBFFF` | `#006CC3` | Functions, links, modified files |
+| `ice` | `#99E1F8` | `#99E1F8` | `#005D6A` | Types |
+| `straw` | `#ECD583` | `#ECD583` | `#8C6A00` | Strings |
+| `copper` | `#F4A671` | `#F4A671` | `#773200` | Numbers, constants |
+| `rose` | `#E7809E` | `#E7809E` | `#AA0F4D` | Escapes, macros, attributes |
+| `green` | `#6FD395` | `#6FD395` | `#037441` | Added, success |
+| `amber` | `#FCBA43` | `#FCBA43` | `#935D00` | Warning, conflict |
+| `red` | `#F95B57` | `#F95B57` | `#C4111A` | Error, deleted |
 
-Two values differ from the design brief on purpose (`ghost` is new; Subsonic `accent` is two steps darker). Every departure from the brief is explained in [`docs/decisions.md`](docs/decisions.md).
+Everything you read clears WCAG AA (4.5:1) in every variant, and most of the dark variants clear AAA. Syntax hues also keep a minimum distance under simulated protanopia, deuteranopia and tritanopia. The numbers are in [`docs/contrast.md`](docs/contrast.md). What was tried and why this won is in [`docs/decisions.md`](docs/decisions.md).
 
-## Power model
+## Build
 
-- **Hypersonic** is a genuine OLED battery saver. A black pixel is an unlit pixel, so the canvas, gutter, toolbar and terminal are all `#000000`. Chrome surfaces are near-neutral greys rather than navy, and the accent is a green-dominant teal rather than blue, because blue subpixels are the least efficient per nit.
-- **Supersonic** gives real but modest OLED savings, tuned for multi-hour comfort.
-- **Subsonic** is not a battery saver. On LCD it is power-neutral; on OLED it is the most expensive of the three. Its justification is daylight legibility and glare tolerance.
-
-## Build and validate
-
-No dependencies beyond Python 3.10+.
+Python 3.10 or later, no dependencies.
 
 ```sh
-python3 build/build_theme.py            # regenerate themes/turbine.json (current schema, 189 keys)
-python3 build/build_theme.py --site     # inject the theme JSON into the showcase site
-python3 build/build_theme.py --check    # confirm the committed JSON and site match the token source
-python3 build/build_theme.py --report   # write docs/contrast.md, fail on any AA miss
+python3 build/build_theme.py            # regenerate every theme and the site data
+python3 build/build_theme.py --check    # fail if a committed file is stale
+python3 build/build_theme.py --report   # contrast and colour-vision gates
 python3 build/validate_turbine.py themes/turbine.json build/schema_keys.txt
+python3 build/test_command.py           # drive the installer menu in a throwaway home
 ```
 
-The last command is the schema and contrast gate from the brief. It checks that every style key is real, that no key is left unset, and that the core text pairs and every syntax capture clear 4.5:1. Expected output ends with `PASS — ready to ship`. The generator also refuses to run if its key map drifts from `build/schema_keys.txt`. CI runs all of this on every push.
-
-### Which schema
-
-Two key lists live in `build/`:
-
-| File | Keys | Source |
-|---|---|---|
-| `schema_keys.txt` | 189 | Zed's `ThemeStyleContent` on the main branch, extracted from `crates/settings_content/src/theme.rs` (September 2026). Excludes the deprecated `scrollbar_thumb.background` alias. |
-| `schema_keys_v0.2.0.txt` | 142 | The published v0.2.0 schema, as pinned by the brief. |
-
-The shipped file targets the current schema, so git gutter marks, diff rows, minimap, vim mode pills and the active search match are all on-palette. Zed ignores unknown keys, so the same file loads on older builds with those features at Zed's defaults. To produce and check a v0.2.0-only file:
-
-```sh
-python3 build/build_theme.py --strict --out /tmp/turbine-v0.2.0.json
-python3 build/validate_turbine.py /tmp/turbine-v0.2.0.json build/schema_keys_v0.2.0.txt
+```mermaid
+flowchart LR
+  T[build/tokens.py] --> G[build_theme.py]
+  G --> Z[themes/turbine.json]
+  G --> P[ports/]
+  G --> S[site/index.html]
+  G --> R[docs/contrast.md]
+  P --> C[Claude Code]
+  P --> X[Xcode]
+  P --> E[Terminal, iTerm2, Ghostty, Warp]
+  Z --> I[Turbine.command]
+  P --> I
 ```
 
-Note that running the validator on the shipped file with the v0.2.0 list will list the 47 newer keys as unknown. That is the list being stale, not the theme.
-
-## Repository layout
-
 ```
-turbine-theme/
-  extension.toml                Zed extension manifest
-  install.sh                    installer and daily updater for Zed's user themes folder
-  themes/turbine.json           the theme family (generated, committed)
-  build/build_theme.py          token model, key map, generator, contrast report
-  build/validate_turbine.py     schema + WCAG validator from the brief
-  build/schema_keys.txt         current Zed schema key list
-  build/schema_keys_v0.2.0.txt  pinned v0.2.0 key list
-  site/index.html               showcase site (GitHub Pages), themed live from the JSON
-  site/assets/                  logo and favicons
-  docs/design-brief-v2.md       the build-ready design brief
-  docs/decisions.md             where the build departs from the brief, and why
-  docs/contrast.md              generated contrast report
+Turbine.command   the installer: menu, commands and daily update
+
+themes/      Zed theme family (generated)
+ports/       Claude Code, Xcode and terminal themes (generated), spinner verbs, checksums
+build/       tokens, generator, port writers, validator, Zed schema key lists
+art/         Blender scenes for the icon and wallpapers, oxide colour model, vector mark
+icon/        app icon
+wallpapers/  finished wallpapers
+site/        showcase site, published by the pages workflow
+docs/        decisions, contrast report, the 1.x brief
 ```
+
+The Zed file targets the current theme schema (190 keys). Older builds ignore keys they do not know. For a file with only the published v0.2.0 keys, run `python3 build/build_theme.py --strict --out FILE`.
 
 ## Licence
 
-MIT. See [`LICENSE`](LICENSE).
-
-#turbine #zed-theme #design-system
+MIT. See [`LICENSE`](LICENSE). The site's fonts, Archivo and JetBrains Mono, are under the SIL Open Font Licence; copies are in `site/assets/fonts/`.

@@ -1,0 +1,25 @@
+name: Turbine Hypersonic
+accent: '#ff803d'
+cursor: '#ff803d'
+background: '#000000'
+foreground: '#dddad5'
+details: darker
+terminal_colors:
+  normal:
+    black: '#18181b'
+    red: '#f95b57'
+    green: '#6fd395'
+    yellow: '#ecd583'
+    blue: '#7bbfff'
+    magenta: '#ae88f2'
+    cyan: '#99e1f8'
+    white: '#a6a7ae'
+  bright:
+    black: '#7e8087'
+    red: '#ff817a'
+    green: '#92e5b0'
+    yellow: '#ffeba6'
+    blue: '#a6d3ff'
+    magenta: '#c0a1fc'
+    cyan: '#c9f1ff'
+    white: '#dddad5'

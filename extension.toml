@@ -1,7 +1,7 @@
 id = "turbine"
 name = "Turbine"
-version = "0.1.0"
+version = "2.0.0"
 schema_version = 1
 authors = ["Christopher Nicholson"]
-description = "Turbine theme family for Zed: Hypersonic (OLED black), Supersonic (dark) and Subsonic (light). Token-driven, WCAG AA verified."
+description = "Heat-tinted titanium for Zed: Hypersonic (OLED black), Supersonic (graphite) and Subsonic (ceramic light). Matches Turbine for Claude Code, Xcode and terminals."
 repository = "https://github.com/chrisnicholson30/turbine-theme"
