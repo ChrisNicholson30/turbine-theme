@@ -17,8 +17,8 @@
       "args": ["-c", "python3 -B build/build_theme.py --report && git diff --exit-code -- docs/contrast.md"] },
     { "id": "installer-syntax", "label": "Installer parses in Apple's bash", "executable": "sh",
       "args": ["-c", "/bin/bash -n Turbine.command"] },
-    { "id": "installer-menu", "label": "Installer menu, start to finish, three times", "executable": "sh",
-      "args": ["-c", "for i in 1 2 3; do python3 -B build/test_command.py || exit 1; done"], "timeoutMs": 360000 },
+    { "id": "installer-menu", "label": "Installer menu, start to finish, three runs side by side", "executable": "sh",
+      "args": ["-c", "python3 -B build/test_command.py & a=$!; python3 -B build/test_command.py & b=$!; python3 -B build/test_command.py & c=$!; r=0; wait $a || r=1; wait $b || r=1; wait $c || r=1; exit $r"], "timeoutMs": 360000 },
     { "id": "installer-commands", "label": "Every app installed and removed, with Terminal and the daily update", "executable": "python3",
       "args": ["-B", "build/test_install.py", "-v"], "result": "unittest", "timeoutMs": 180000 }
   ]
