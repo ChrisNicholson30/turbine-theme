@@ -3,6 +3,7 @@
     python art/export.py icon  TILE.png FULL.png MARKS   # finished renders; MARKS holds mark.svg
                                                          # rasterised as mark-16, -32 and -48.png
     python art/export.py walls DIR [NAME ...]        # DIR holds raw renders named after their scene
+    python art/export.py site  DIR                   # web copies, from the finished wallpapers and the raw master
 """
 import sys
 from pathlib import Path
@@ -98,5 +99,20 @@ def walls(src: str, *names: str) -> None:
             print(name, out.shape[1], "x", out.shape[0], f"{(out.max(-1) == 0).mean():.0%} unlit", flush=True)
 
 
+def site(src: str) -> None:
+    def save(im: Image.Image, name: str, width: int) -> None:
+        im = im.convert("RGB").resize((width, round(width * im.height / im.width)), BIG)
+        im.save(SITE / f"{name}.jpg", quality=86, subsampling=0, optimize=True, progressive=True)
+
+    for wall, name, width in (
+        ("mac-6k-throat", "hero", 2752), ("mac-6k-burner", "mac-burner", 2400), ("mac-6k-throat", "mac-throat", 1200),
+        ("ipad-11-4k-landscape", "ipad", 1200), ("iphone-17-pro-4k", "iphone", 720), ("watch-ultra-49mm", "watch", 422),
+    ):
+        save(Image.open(WALLS / f"turbine-{wall}.png"), name, width)
+    rgb = post.crush(post.bloom(post.load16(Path(src) / "throat.png")), TOE)
+    save(Image.fromarray(post.to8(view(rgb, (1400, 1400), (0, 0, SPAN)))), "hero-phone", 1400)
+    save(Image.fromarray(post.to8(view(rgb, (1200, 630), (1.6, 0, 9.0)))), "og", 1200)
+
+
 if __name__ == "__main__":
-    {"icon": icon, "walls": walls}[sys.argv[1]](*sys.argv[2:])
+    {"icon": icon, "walls": walls, "site": site}[sys.argv[1]](*sys.argv[2:])
