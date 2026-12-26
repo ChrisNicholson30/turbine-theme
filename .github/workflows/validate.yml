@@ -33,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Installer menu, start to finish, on Apple's own bash and awk
-        run: python3 build/test_command.py
+        run: for i in 1 2 3; do python3 build/test_command.py; done   # keyboard timing varies
       - name: Every app, with the daily update and Terminal, on a real Mac
         run: |
           mkdir -p ~/.claude && echo '{"theme":"light"}' > ~/.claude/settings.json

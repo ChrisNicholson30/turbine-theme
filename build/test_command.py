@@ -56,8 +56,14 @@ class Menu:
     def press(self, *keys: str) -> None:
         self.output = ""
         for key in keys:
-            os.write(self.fd, key.encode())
+            self.send(key)
             self.read(0.25)
+
+    def send(self, text: str) -> None:
+        try:
+            os.write(self.fd, text.encode())
+        except OSError:
+            raise SystemExit(f"the menu is gone. Last output:\n{ESCAPES.sub('', self.output)[-1500:]}") from None
 
     def finish(self) -> int:
         self.read(1)
@@ -86,10 +92,18 @@ def main() -> None:
         menu.wait_for("Not installed yet")
         menu.press(ENTER)
         menu.wait_for("All apps")
+        # An arrow key is three bytes, which can arrive apart. Half of one is not Esc.
+        menu.output = ""
+        for byte in DOWN * 24:
+            menu.send(byte)
+            time.sleep(0.03)
+        menu.read(1.5)
+        expect("Heat-tinted" not in menu.output, "arrow keys that arrive in pieces")
         # Focus starts on the button. Up past it: daily update, switch on, variant,
         # then the apps from the bottom. Clear them all, then tick three.
         mac = sys.platform == "darwin"
         apps = ["Zed", "Claude Code"] + (["Xcode", "Terminal", "iTerm2"] if mac else []) + ["Ghostty", "Warp"]
+        menu.press(*[UP] * (24 % (len(apps) + 5)))              # back to the button
         menu.press(UP, SPACE)                                   # no daily update
         menu.press(*[UP] * (len(apps) + 3))                     # "All apps"
         menu.press(SPACE)                                       # everything ...

@@ -90,6 +90,8 @@ figure{margin:0}figcaption{display:flex;flex-wrap:wrap;justify-content:space-bet
 .cmd pre{margin:0;flex:1;font-size:14px;line-height:1.6;padding-block:10px;white-space:pre-wrap;overflow-wrap:anywhere;font-variant-ligatures:none}code{font-variant-ligatures:none}
 .cmd button{flex:none;padding:0 20px;border-radius:7px;background:var(--flame);color:#140a04;font-weight:600}
 :root[data-variant=subsonic] .cmd button{color:#fff}
+.alt{color:var(--muted);font-size:15px;margin-top:14px}.alt a{color:inherit}
+.shot{display:block;width:100%;height:auto;margin-top:28px;border:1px solid var(--border);border-radius:10px}
 dl{display:grid;grid-template-columns:210px 1fr;margin:36px 0 0}
 dt,dd{padding-block:16px;margin:0;border-top:1px solid var(--border)}dt{font-weight:600}dd{color:var(--muted)}dd code{color:var(--text);font-size:.88em;overflow-wrap:anywhere}
 footer{border-top:1px solid var(--border);padding-block:28px;color:var(--muted);font-size:15px}footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center}footer img{width:32px}
@@ -157,13 +159,15 @@ dl{grid-template-columns:1fr}dd{border:0;padding-top:0}dt{padding-bottom:4px}.cm
 
 <section id="install" class="oxide"><div class="wrap">
   <h2>Install the whole suite</h2>
-  <p class="lead">Finds the apps you have, puts the right file in each, and checks for updates once a day.</p>
-  <div class="cmd"><pre id="cmd">curl -fsSL https://raw.githubusercontent.com/chrisnicholson30/turbine-theme/main/install.sh | bash -s -- --apply</pre><button id="copy">Copy</button></div>
+  <p class="lead">One command opens a menu. Pick some apps or all of them, preview the variants, and install. The same menu updates and uninstalls.</p>
+  <div class="cmd"><pre id="cmd">curl -fsSL https://raw.githubusercontent.com/chrisnicholson30/turbine-theme/main/Turbine.command | bash</pre><button id="copy">Copy</button></div>
+  <p class="alt">Prefer to double-click? Download <a href="assets/Turbine.zip" download>Turbine.zip</a>. macOS asks you to allow it once, in System Settings, Privacy &amp; Security.</p>
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/installer.png"><img class="shot" src="assets/installer.webp" width="800" height="480" loading="lazy" alt="The installer menu: a titanium rotor turns beside a list of apps, the window recolours as the variant changes, and the install finishes"></picture>
   <dl>
-    <dt>Claude Code</dt><dd><code>--apply</code> selects the theme and 244 aviation spinner verbs, after backing up your settings. Leave it off to choose with <code>/theme</code> yourself.</dd>
+    <dt>Claude Code</dt><dd>The installer selects the theme and 244 aviation spinner verbs, after backing up your settings. Uninstalling puts the old ones back.</dd>
     <dt>Zed</dt><dd>Open the theme selector and pick a Turbine variant. To follow the system, set Subsonic as light and Supersonic as dark.</dd>
     <dt>Xcode</dt><dd>Restart Xcode, then Settings, Themes, Turbine.</dd>
-    <dt>Terminal</dt><dd>Run <code>~/.local/share/turbine-theme/turbine.sh terminal</code> to import the profile and make it the default.</dd>
+    <dt>Terminal</dt><dd>The installer imports the profile and makes it the default for new windows.</dd>
     <dt>iTerm2, Ghostty, Warp</dt><dd>Files are included for all three. The installer prints the one step each needs.</dd>
   </dl>
 </div></section>

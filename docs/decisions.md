@@ -46,7 +46,9 @@ mindmap
         Apple Watch
       Site
     Delivery
-      install.sh
+      Turbine.command
+        Menu
+        Commands
       Checksums
       Daily updates
 ```
@@ -138,8 +140,12 @@ These carry over from 1.x and still hold.
 
 ## 10. Installer decisions
 
+- **One file, two ways in.** `Turbine.command` opens a menu when it is double-clicked or run on its own, and takes commands for scripts and the daily update. It replaced `install.sh`.
+- **The artwork is computed.** The rotor is a small awk shader that draws two pixels per character cell with `▀`, using the oxide ramp. The wordmark, the progress line and every menu colour come from the tokens. Terminals limited to 256 colours get a mapping that holds the hues, because the nearest match turns the flame salmon.
+- **It is tested on a real Mac.** Apple's bash 3.2 reads the bytes of `▌` as part of a variable name, which no other bash does. [`build/test_command.py`](../build/test_command.py) drives the whole menu on macOS and Linux in CI.
 - **It never edits Zed's settings.** Those files allow comments, which a rewrite would destroy. It prints the snippet instead.
-- **It edits Claude Code's settings only when asked**, with `apply` or `--apply`, after a timestamped backup, and refuses if the file is not valid JSON.
+- **It edits Claude Code's settings only when asked**, after a timestamped backup, and refuses if the file is not valid JSON. Uninstalling puts the previous theme and spinner back, unless you have changed them since.
 - **Every download is checked** against `ports/manifest.txt` before anything is replaced.
+- **The zip exists for one reason.** A browser drops the executable bit from a plain download, and a double-click then fails. A zip keeps it.
 
 The original 1.x brief is kept in [`design-brief-v2.md`](design-brief-v2.md) for history. Its palette is retired.

@@ -665,14 +665,21 @@ step_rotor() {  # one frame towards rest, easing out
   case "$n" in 1) sleep 0.11 ;; 2) sleep 0.08 ;; 3) sleep 0.06 ;; *) sleep 0.04 ;; esac
 }
 
+read_tty() { REPLY="$(dd bs=64 count=1 <&3 2>/dev/null; printf x)"; REPLY="${REPLY%x}"; }
+
 read_key() {  # next key in KEY, or nothing after a short wait
-  local chunk
   KEY=""
   if [ "$RESIZED" = 1 ]; then RESIZED=0; layout; load_theme "$SHOWN"; paint_canvas; return; fi
   if [ -z "$PEND" ]; then
     if [ "$ROLL" -ne 0 ] && [ "$ROTOR" = 1 ]; then pace 0; else ROLL=0; pace 3; fi
-    chunk="$(dd bs=64 count=1 <&3 2>/dev/null; printf x)"; PEND="${chunk%x}"
+    read_tty; PEND="$REPLY"
   fi
+  while :; do  # the rest of an arrow key can arrive a moment after its first byte
+    case "$PEND" in
+      $'\033'|$'\033['|$'\033O') pace 1; read_tty; [ -n "$REPLY" ] || break; PEND="$PEND$REPLY" ;;
+      *) break ;;
+    esac
+  done
   case "$PEND" in
     '') if [ "$ROLL" -ne 0 ]; then step_rotor; fi; return ;;
     $'\033['[ABCD]*|$'\033O'[ABCD]*)

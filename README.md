@@ -17,30 +17,52 @@ The rule behind every colour: **structure runs cool, data runs hot, and one flam
 ## Install
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/chrisnicholson30/turbine-theme/main/install.sh | bash -s -- --apply
+curl -fsSL https://raw.githubusercontent.com/chrisnicholson30/turbine-theme/main/Turbine.command | bash
 ```
 
-This finds the apps you have, puts the right file in each, checks every download against a manifest, and registers a daily update. `--apply` also selects Turbine in Claude Code and turns on the aviation spinner, after backing up your settings. Leave it off to choose for yourself.
+<p align="center"><img src="site/assets/installer.webp" width="800" alt="The installer menu in a terminal: a turning titanium rotor beside a list of apps to install Turbine for"></p>
 
-| App | After installing |
+This opens the menu. It ticks the apps it finds; untick some, or tick **All apps**. Moving through the variants recolours the window, so you see each one before you choose.
+
+| In the menu | Does |
 |---|---|
+| **Install** | Puts the right file in each app you ticked. Can also switch Claude Code and Terminal to Turbine, and check for updates once a day |
+| **Update** | Fetches the latest files for the apps that have Turbine |
+| **Change variant** | Previews the three variants and switches Claude Code and Terminal |
+| **Uninstall** | From some apps or all of them. Claude Code and Terminal get back the settings they had before |
+
+To double-click instead, download [`Turbine.zip`](https://github.com/chrisnicholson30/turbine-theme/raw/main/site/assets/Turbine.zip) and open `Turbine.command` inside it. macOS blocks the first try, because the file comes from the internet and is not notarised by Apple. Allow it in System Settings → Privacy & Security → Open Anyway, or use the command above, which is not affected.
+
+After installing, two apps need nothing more and the others need one step:
+
+| App | Last step |
+|---|---|
+| **Claude Code**, **Terminal** | None if you left "Switch it on now" ticked. Restart Claude Code if it is open |
 | **Zed** | Open `theme selector` and pick a variant. To follow the system, paste the snippet the installer prints |
-| **Claude Code** | Done with `--apply`. Otherwise run `/theme` |
-| **Xcode** | Restart Xcode, then Settings → Themes → Turbine |
-| **Terminal.app** | Run `~/.local/share/turbine-theme/turbine.sh terminal` |
+| **Xcode** | Restart it, then Settings → Themes → Turbine |
 | **iTerm2** | Settings → Profiles → Colors → Color Presets → Import, from the path the installer prints |
-| **Ghostty** | Set `theme = Turbine Supersonic` |
+| **Ghostty** | Set `theme = light:Turbine Subsonic,dark:Turbine Supersonic` |
 | **Warp** | Settings → Appearance → Themes |
+
+Every download is checked against a list of checksums, and nothing is replaced until all of them match. Claude Code's settings are backed up before each change. Zed's settings are never edited, because they allow comments that a rewrite would destroy.
+
+<details>
+<summary>Without the menu</summary>
+
+The daily update keeps a copy at `~/.local/share/turbine-theme/Turbine.command`. Run it to open the menu again, or add a command:
 
 | Command | Does |
 |---|---|
-| `turbine.sh apply hypersonic` | Switch Claude Code to another variant |
-| `turbine.sh terminal subsonic` | Switch Terminal.app to another variant |
-| `turbine.sh update` | Fetch the latest files now |
-| `turbine.sh status` | Show what is installed and when it last updated |
-| `turbine.sh uninstall` | Remove the themes, the updater and its schedule |
+| `Turbine.command install` | Install for every app it finds |
+| `Turbine.command install --only zed,claude --apply` | Install for two apps and switch Claude Code over |
+| `Turbine.command variant subsonic` | Switch Claude Code and Terminal to another variant |
+| `Turbine.command update` | Fetch the latest files |
+| `Turbine.command status` | Show what is installed |
+| `Turbine.command uninstall --only ghostty` | Remove it from one app; leave out `--only` to remove everything |
 
-Useful options: `--only zed,claude`, `--variant subsonic`, `--no-auto`, `--ref <branch or tag>`. The script never edits Zed's settings, because they allow comments that a rewrite would destroy.
+Other options: `--only all`, `--variant NAME`, `--no-auto`, `--ref BRANCH`. To pass them to the one-line install: `curl … | bash -s -- install --apply`.
+
+</details>
 
 ### Claude Code
 
@@ -104,6 +126,7 @@ python3 build/build_theme.py            # regenerate every theme and the site da
 python3 build/build_theme.py --check    # fail if a committed file is stale
 python3 build/build_theme.py --report   # contrast and colour-vision gates
 python3 build/validate_turbine.py themes/turbine.json build/schema_keys.txt
+python3 build/test_command.py           # drive the installer menu in a throwaway home
 ```
 
 ```mermaid
@@ -116,11 +139,13 @@ flowchart LR
   P --> C[Claude Code]
   P --> X[Xcode]
   P --> E[Terminal, iTerm2, Ghostty, Warp]
-  Z --> I[install.sh]
+  Z --> I[Turbine.command]
   P --> I
 ```
 
 ```
+Turbine.command   the installer: menu, commands and daily update
+
 themes/      Zed theme family (generated)
 ports/       Claude Code, Xcode and terminal themes (generated), spinner verbs, checksums
 build/       tokens, generator, port writers, validator, Zed schema key lists
@@ -129,7 +154,6 @@ icon/        app icon
 wallpapers/  finished wallpapers
 site/        showcase site, published by the pages workflow
 docs/        decisions, contrast report, the 1.x brief
-install.sh   installer and daily updater
 ```
 
 The Zed file targets the current theme schema (190 keys). Older builds ignore keys they do not know. For a file with only the published v0.2.0 keys, run `python3 build/build_theme.py --strict --out FILE`.
