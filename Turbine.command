@@ -621,7 +621,7 @@ heat_rule() {  # a line that runs through the oxide colours; $2 cells of it lit
   local i=0 s=""
   while [ "$i" -lt "$PW" ]; do
     if [ "$i" -ge "$2" ]; then s="$s$F_border"; elif [ "$MONO" = 0 ]; then s="$s"$'\033['"38;${HEAT[$i]}m"; fi
-    if [ "$i" -ge "$2" ] && [ "$MONO" = 1 ]; then s="$s "; else s="$s━"; fi
+    if [ "$i" -ge "$2" ] && [ "$MONO" = 1 ]; then s="$s "; else s="${s}━"; fi
     i=$((i + 1))
   done
   row "$1" "$s"
@@ -637,12 +637,12 @@ help_text() {  # wrapped to two rows
 
 item() {  # item ROW FOCUSED LABEL NOTE [LABEL_COL]
   if [ "$2" = 1 ]; then
-    bold "$3"; row "$1" "$REPLY" "$B_elevated" "${5:-2}"; put "$1" 0 "$F_flame▌"
+    bold "$3"; row "$1" "$REPLY" "$B_elevated" "${5:-2}"; put "$1" 0 "${F_flame}▌"
   else row "$1" "$3" "" "${5:-2}"; fi
   if [ -n "$4" ]; then put "$1" $((PW - ${#4} - 1)) "$F_muted$4"; fi
 }
 
-box() { if [ "$1" = 1 ]; then REPLY="$F_flame■"; else REPLY="$F_muted□"; fi; }
+box() { if [ "$1" = 1 ]; then REPLY="${F_flame}■"; else REPLY="${F_muted}□"; fi; }
 
 button() {  # button ROW FOCUSED LABEL COLOUR_BG
   local pad=$(( (PW - ${#3}) / 2 ))
@@ -733,10 +733,10 @@ draw_main() {
   done
   if [ -n "$ON" ]; then
     for a in $ON; do names="$names${names:+, }$(app_name "$a")"; done
-    row 13 "$F_green● ${F_text}Installed"; i=14
+    row 13 "${F_green}● ${F_text}Installed"; i=14
     while IFS= read -r a; do put $i 2 "$F_muted$a"; i=$((i + 1)); done < <(printf '%s\n' "$names" | fold -s -w $((PW - 2)))
     if [ -f "$LOG_FILE" ]; then a="$(tail -n 1 "$LOG_FILE" | cut -c1-10)"; put $i 2 "${F_muted}Last checked $a"; fi
-  else row 13 "$F_muted○ Not installed yet"; fi
+  else row 13 "${F_muted}○ Not installed yet"; fi
   hints "↑↓ move   ⏎ choose   q quit"
 }
 
@@ -788,7 +788,7 @@ draw_install() {
   head_line "Install" "$( [ -n "$LOCAL" ] && echo "from this folder" || echo "from GitHub, $REF" )"
   draw_apps
   v="$(title "$VARIANT")"; v="${v#Turbine }"
-  item 11 $(( SEL == n + 1 )) "Variant" ""; put 11 $((PW - ${#v} - 5)) "$F_flame‹ $F_text$v$F_flame ›"
+  item 11 $(( SEL == n + 1 )) "Variant" ""; put 11 $((PW - ${#v} - 5)) "${F_flame}‹ $F_text$v$F_flame ›"
   item 12 $(( SEL == n + 2 )) "Switch it on now" "" 4; box "$APPLY"; put 12 2 "$REPLY"
   item 13 $(( SEL == n + 3 )) "Update every day" "" 4; box "$AUTO"; put 13 2 "$REPLY"
   count $TICKED
@@ -851,7 +851,7 @@ draw_installed() {
       ghostty)  text="set theme in its config" ;;
       warp)     text="Settings, Appearance" ;;
     esac
-    row $r "$F_green✓ $F_text$(app_name "$a")"; put $r 15 "$F_muted$text"; r=$((r + 1))
+    row $r "${F_green}✓ $F_text$(app_name "$a")"; put $r 15 "$F_muted$text"; r=$((r + 1))
   done
   r=$((r + 1))
   while IFS= read -r a; do row $r "$F_amber! $F_text$a"; r=$((r + 1)); done < <(grep '^!' "$WORK/log" | cut -c2-42 || true)
@@ -881,7 +881,7 @@ draw_variant() {
   put 9  2 "${F_violet}fn$F_blue spool$F_text(rotor: &${F_ice}Rotor$F_text) {"
   put 10 4 "${F_violet}let$F_text n2 = rotor.${F_blue}rpm$F_text() / ${F_copper}16_100$F_text;"
   put 11 4 "${F_violet}if$F_text n2 > ${F_copper}0.62$F_text {"
-  put 12 6 "${F_blue}log$F_text($F_straw\"light off\"$F_text);$F_flame▏"
+  put 12 6 "${F_blue}log$F_text($F_straw\"light off\"$F_text);${F_flame}▏"
   put 13 4 "$F_text}"
   put 14 2 "}"
   help_text "Switches Claude Code and Terminal. In other apps, pick the same name."
@@ -970,8 +970,8 @@ log_rows() {  # the last $1 rows of the log, wrapped, from row 5
   while IFS= read -r line; do
     mark="${line:0:1}"; line="${line:1}"
     case "$mark" in
-      +) line="$F_green✓ $F_text$line" ;; '!') line="$F_amber! $F_text$line" ;;
-      x) line="$F_red✗ $F_text$line" ;; '>') line="$F_flame› $F_muted$line" ;; *) line="  $F_text$line" ;;
+      +) line="${F_green}✓ $F_text$line" ;; '!') line="$F_amber! $F_text$line" ;;
+      x) line="${F_red}✗ $F_text$line" ;; '>') line="${F_flame}› $F_muted$line" ;; *) line="  $F_text$line" ;;
     esac
     row $r "$line"; r=$((r + 1))
   done < <(sed 's/^\(.\)/\1/' "$WORK/log" | awk -v W=$((PW - 2)) '
@@ -991,7 +991,7 @@ run_job() {  # run_job TITLE STEPS FUNCTION: work in the background while the ro
       kill -0 "$pid" 2>/dev/null || want=$PW
       lit=$(( lit + (want - lit + 2) / 3 )); [ "$lit" -le "$PW" ] || lit=$PW
       OUT=""; bold "$1"; row 0 "$REPLY"; heat_rule 1 "$lit"
-      verb="$(printf '%s' "$VERBS" | cut -d'|' -f$(( n / 24 % 10 + 1 )))"; row 3 "$F_muted$verb…"
+      verb="$(printf '%s' "$VERBS" | cut -d'|' -f$(( n / 24 % 10 + 1 )))"; row 3 "$F_muted${verb}…"
       log_rows 12; flush
     fi
     FRAME=$(( (FRAME + 1) % FRAMES )); paint_rotor; n=$((n + 1)); sleep 0.03

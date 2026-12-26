@@ -71,6 +71,9 @@ def expect(condition: bool, what: str) -> None:
 
 
 def main() -> None:
+    # Apple's bash reads the bytes of a character such as ▌ as part of a variable name.
+    loose = re.findall(r"\$[A-Za-z_][A-Za-z0-9_]*[^\x00-\x7f]", COMMAND.read_text(encoding="utf-8"))
+    expect(not loose, f"variables before Unicode characters are in braces {loose or ''}".rstrip())
     with tempfile.TemporaryDirectory() as folder:
         home = Path(folder)
         settings, zed = home / ".claude/settings.json", home / ".config/zed/themes/turbine.json"
