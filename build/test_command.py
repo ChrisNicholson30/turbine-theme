@@ -46,11 +46,16 @@ class Menu:
                 except OSError:
                     return
 
-    def wait_for(self, text: str, seconds: float = 30) -> None:
+    def wait_for(self, *texts: str, seconds: float = 30) -> str:
+        """Wait until one of the texts is on screen, and say which."""
         end = time.monotonic() + seconds
-        while text not in ESCAPES.sub("", self.output):
+        while True:
+            plain = ESCAPES.sub("", self.output)
+            for text in texts:
+                if text in plain:
+                    return text
             if time.monotonic() > end:
-                raise SystemExit(f"never saw {text!r}. Last output:\n{ESCAPES.sub('', self.output)[-1500:]}")
+                raise SystemExit(f"never saw {texts}. Last output:\n{plain.replace('▀', '')[-1500:]}")
             self.read(0.1)
 
     def press(self, *keys: str) -> None:
@@ -63,7 +68,7 @@ class Menu:
         try:
             os.write(self.fd, text.encode())
         except OSError:
-            raise SystemExit(f"the menu is gone. Last output:\n{ESCAPES.sub('', self.output)[-1500:]}") from None
+            raise SystemExit(f"the menu is gone. Last output:\n{ESCAPES.sub('', self.output).replace('▀', '')[-1500:]}") from None
 
     def finish(self) -> int:
         self.read(1)
@@ -96,7 +101,7 @@ def main() -> None:
         menu.output = ""
         for byte in DOWN * 24:
             menu.send(byte)
-            time.sleep(0.03)
+            time.sleep(0.03 if byte != "[" else 0.15)
         menu.read(1.5)
         expect("Heat-tinted" not in menu.output, "arrow keys that arrive in pieces")
         # Focus starts on the button. Up past it: daily update, switch on, variant,
@@ -106,9 +111,9 @@ def main() -> None:
         menu.press(*[UP] * (24 % (len(apps) + 5)))              # back to the button
         menu.press(UP, SPACE)                                   # no daily update
         menu.press(*[UP] * (len(apps) + 3))                     # "All apps"
-        menu.press(SPACE)                                       # everything ...
-        if f"{len(apps)} of {len(apps)}" in ESCAPES.sub("", menu.output):
-            menu.press(SPACE)                                   # ... then nothing
+        menu.press(SPACE)                                       # everything, then nothing
+        if menu.wait_for(f"{len(apps)} of {len(apps)}", "Choose at least one app") != "Choose at least one app":
+            menu.press(SPACE)
         menu.wait_for("Choose at least one app")
         for name in apps:
             menu.press(DOWN, *([SPACE] if name in ("Zed", "Claude Code", "Ghostty") else []))

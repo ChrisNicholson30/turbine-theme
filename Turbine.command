@@ -596,16 +596,23 @@ ui_close() {
   stty "$SAVED_TTY" <&3 2>/dev/null || true
 }
 
+emit() {  # On macOS a helper process that ends mid-write interrupts it. Drawing again is harmless.
+  local tries=0
+  until printf '\033[?2026h%s\033[?2026l' "$1" 2>/dev/null >&4; do
+    tries=$((tries + 1)); [ "$tries" -lt 20 ] || return 0
+  done
+}
+
 paint_canvas() {  # in spaces: not every terminal clears to the current background
-  local r=1 blank; printf -v blank '%*s' "$COLS" ''
-  printf '%s\033[2J' "$B_bg$F_text" >&4
-  while [ "$r" -le "$ROWS" ]; do printf '\033[%d;1H%s' "$r" "$blank" >&4; r=$((r + 1)); done
-  DIRTY=1; paint_rotor
+  local r=1 blank all; printf -v blank '%*s' "$COLS" ''
+  all="$B_bg$F_text"$'\033[2J'
+  while [ "$r" -le "$ROWS" ]; do all="$all"$'\033['"$r;1H$blank"; r=$((r + 1)); done
+  emit "$all"; DIRTY=1; paint_rotor
 }
 
 paint_rotor() {
   if [ "$ROTOR" = 1 ] && [ "$SMALL" = 0 ]; then
-    printf '\033[?2026h\033[%d;%dH%s\033[?2026l' "$((OY + 2))" "$OX" "${FR[$FRAME]}" >&4
+    emit $'\033['"$((OY + 2));${OX}H${FR[$FRAME]}"
   fi
 }
 
@@ -614,7 +621,7 @@ BLANK="                                          "
 put()   { printf -v REPLY '\033[%d;%dH%s' "$((OY + $1))" "$((PX + $2))" "$3"; OUT="$OUT$REPLY"; }     # put ROW COL TEXT
 row()   { put "$1" 0 "${3:-$B_bg}$BLANK"; put "$1" "${4:-0}" "$F_text$2"; }                            # row ROW TEXT [BG] [COL]
 clear_panel() { local r=0; while [ "$r" -lt "$PH" ]; do put "$r" 0 "$B_bg$BLANK"; r=$((r + 1)); done; }
-flush() { printf '\033[?2026h%s%s\033[?2026l' "$OUT" "$B_bg$F_text" >&4; OUT=""; }
+flush() { emit "$OUT$B_bg$F_text"; OUT=""; }
 bold()  { REPLY=$'\033[1m'"$1"$'\033[22m'; }
 
 head_line() {  # head_line TITLE [NOTE]
@@ -678,9 +685,12 @@ read_key() {  # next key in KEY, or nothing after a short wait
   fi
   while :; do  # the rest of an arrow key can arrive a moment after its first byte
     case "$PEND" in
-      $'\033'|$'\033['|$'\033O') pace 1; read_tty; [ -n "$REPLY" ] || break; PEND="$PEND$REPLY" ;;
+      $'\033') pace 3 ;;                      # or it really was Esc
+      $'\033['|$'\033O') pace 10 ;;
       *) break ;;
     esac
+    read_tty; [ -n "$REPLY" ] || break
+    PEND="$PEND$REPLY"
   done
   case "$PEND" in
     '') if [ "$ROLL" -ne 0 ]; then step_rotor; fi; return ;;
@@ -699,7 +709,7 @@ pick() {  # pick COUNT DRAW: moves SEL, returns on any other key
   while :; do
     if [ "$DIRTY" = 1 ]; then
       DIRTY=0
-      if [ "$SMALL" = 1 ]; then printf '\033[2J\033[HMake this window at least %d by %d.' "$PW" "$PH" >&4
+      if [ "$SMALL" = 1 ]; then emit $'\033[2J\033['"HMake this window at least $PW by $PH."
       else OUT=""; "$2"; flush; fi
     fi
     read_key
@@ -926,7 +936,7 @@ pick_variant() {  # like pick, but moving also recolours the window
   while :; do
     if [ "$DIRTY" = 1 ]; then
       DIRTY=0
-      if [ "$SMALL" = 1 ]; then printf '\033[2J\033[HMake this window at least %d by %d.' "$PW" "$PH" >&4
+      if [ "$SMALL" = 1 ]; then emit $'\033[2J\033['"HMake this window at least $PW by $PH."
       else OUT=""; draw_variant; flush; fi
     fi
     read_key
