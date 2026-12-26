@@ -22,7 +22,7 @@ ANSI = (
 ANSI_LABELS = ("black", "red", "green", "yellow", "blue", "magenta", "cyan", "white")
 
 REPO = "https://github.com/chrisnicholson30/turbine-theme"
-VERSION = "1.0.0"
+VERSION = "2.0.0"
 
 
 def _json(obj: object) -> bytes:

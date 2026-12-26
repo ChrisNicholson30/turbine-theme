@@ -1,5 +1,7 @@
 # Turbine — Zed Theme Design Brief (v2, build-ready)
 
+> **Historical.** This is the brief for Turbine 1.x. Its palette was retired in 2.0; see [`decisions.md`](decisions.md) for the current design.
+
 Community-led Zed theme family. Three variants: **Hypersonic** (OLED), **Supersonic** (dark), **Subsonic** (light).
 
 **Status:** v1 of this brief was not buildable. It specified 189 invented key names; only 13 were real. This version maps the published schema at `https://zed.dev/schema/themes/v0.2.0.json`, verified 139 scalar style keys + 42 syntax captures + `players` + `accents`.

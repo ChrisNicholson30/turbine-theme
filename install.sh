@@ -312,7 +312,7 @@ uninstall() {
   fi
 }
 
-usage() { sed -n '2,26p' "${BASH_SOURCE[0]:-/dev/null}" 2>/dev/null | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,25p' "${BASH_SOURCE[0]:-/dev/null}" 2>/dev/null | sed 's/^# \{0,1\}//'; }
 
 # ---------------------------------------------------------------- main
 while [ $# -gt 0 ]; do
