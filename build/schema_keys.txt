@@ -23,6 +23,7 @@ editor.active_line.background
 editor.active_line_number
 editor.active_wrap_guide
 editor.background
+editor.code_lens.foreground
 editor.debugger_active_line.background
 editor.diff_hunk.added.background
 editor.diff_hunk.added.hollow_background

@@ -1,0 +1,16 @@
+{
+  "name": "turbine-theme",
+  "owner": {
+    "name": "Christopher Nicholson"
+  },
+  "metadata": {
+    "description": "The Turbine theme suite"
+  },
+  "plugins": [
+    {
+      "name": "turbine",
+      "source": "./ports/claude-code",
+      "description": "Turbine for Claude Code: Hypersonic (OLED), Supersonic (dark) and Subsonic (light)."
+    }
+  ]
+}

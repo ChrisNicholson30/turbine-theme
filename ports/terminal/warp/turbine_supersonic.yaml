@@ -1,0 +1,25 @@
+name: Turbine Supersonic
+accent: '#ff803d'
+cursor: '#ff803d'
+background: '#16171a'
+foreground: '#e4e1db'
+details: darker
+terminal_colors:
+  normal:
+    black: '#26272b'
+    red: '#f95b57'
+    green: '#6fd395'
+    yellow: '#ecd583'
+    blue: '#7bbfff'
+    magenta: '#ae88f2'
+    cyan: '#99e1f8'
+    white: '#aeafb7'
+  bright:
+    black: '#888992'
+    red: '#ff817a'
+    green: '#92e5b0'
+    yellow: '#ffeba6'
+    blue: '#a6d3ff'
+    magenta: '#c0a1fc'
+    cyan: '#c9f1ff'
+    white: '#e4e1db'

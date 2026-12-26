@@ -1,0 +1,25 @@
+name: Turbine Subsonic
+accent: '#be4400'
+cursor: '#be4400'
+background: '#f7f8f9'
+foreground: '#24252c'
+details: lighter
+terminal_colors:
+  normal:
+    black: '#24252c'
+    red: '#c4111a'
+    green: '#037441'
+    yellow: '#8c6a00'
+    blue: '#006cc3'
+    magenta: '#5620a6'
+    cyan: '#005d6a'
+    white: '#4a4b54'
+  bright:
+    black: '#676872'
+    red: '#a6000f'
+    green: '#005f34'
+    yellow: '#755800'
+    blue: '#005aa4'
+    magenta: '#44068d'
+    cyan: '#004a55'
+    white: '#24252c'
